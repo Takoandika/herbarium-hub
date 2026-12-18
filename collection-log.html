@@ -68,7 +68,7 @@
       <div class="filter"><label for="status-filter">Status</label><select id="status-filter"><option value="">All statuses</option><option>Collected</option><option>Freezing</option><option>Drying</option><option>Mounting</option><option>Mounted</option><option>Labeled</option><option>Complete</option><option>Discarded</option></select></div>
       <div class="filter"><label for="sort-by">View order</label><select id="sort-by"><option value="collection">Order collected</option><option value="date">Date collected</option><option value="scientific">Genus &amp; species</option></select></div>
     </div>
-    <div class="toolbar-bottom"><p>Use the column fields to edit this sample row. Filters and sorting update the visible rows.</p><button class="reset" id="reset-filters" type="button">Reset filters</button></div>
+    <div class="toolbar-bottom"><p>Edit any cell to update its record. Filters and sorting update the visible rows.</p><button class="reset" id="reset-filters" type="button">Reset filters</button></div>
   </section>
 
   <section class="table-shell" aria-label="Specimen collection table">
@@ -79,7 +79,7 @@
       </tr></thead>
       <tbody id="specimen-rows">
         <tr data-collection="BYUH_26_50">
-          <td><label class="thumb photo-cell" tabindex="0" title="Click to choose a specimen photo"><input class="photo-upload" type="file" accept="image/png,image/jpeg,image/avif,image/heic,image/heif,.png,.jpg,.jpeg,.avif,.heic,.heif" aria-label="Upload specimen thumbnail"><span class="photo-placeholder"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21V9m0 6c-5 0-7-3-7-7 4 0 7 2 7 7Zm0-3c0-4 2-7 7-7 0 4-2 7-7 7Z"/><path d="M7 21h10"/></svg></span></label></td>
+          <td><label class="thumb photo-cell" tabindex="0" title="Click to choose a specimen photo"><input class="photo-upload" type="file" accept="image/png,image/jpeg,image/avif,image/heic,image/heif,.png,.jpg,.jpeg,.avif,.heic,.heif" aria-label="Upload specimen thumbnail"><img src="images/butterfly-pea.png" alt="Specimen thumbnail"></label></td>
           <td><input class="cell searchable" aria-label="Common Name" value="Butterfly pea flower"></td>
           <td><input class="cell scientific searchable" aria-label="Scientific Name" value="Clitoria ternatea"></td>
           <td><input class="cell family searchable" aria-label="Family" value="Fabaceae"></td>
@@ -96,9 +96,66 @@
     </table>
     <div class="empty" id="empty-state">No specimens match the current filters.</div>
   </section>
-  <div class="table-note"><span>Photo thumbnails are placeholders until photos are added.</span><span>Scroll horizontally to see every column.</span></div>
+  <div class="table-note"><span>Every specimen shows the same sample photo for now.</span><span>Scroll horizontally to see every column.</span></div>
   <footer>BYU-H Herbarium · Specimen Collection Log</footer>
 </main>
+<script src="js/specimen-store.js"></script>
+<script>
+// Add a row for each specimen saved from the entry form.
+const STATUSES=['Collected','Freezing','Drying','Mounting','Mounted','Labeled','Complete','Discarded'];
+const PHOTO_ACCEPT='image/png,image/jpeg,image/avif,image/heic,image/heif,.png,.jpg,.jpeg,.avif,.heic,.heif';
+function inputCell(field,label,value,extra=''){
+  const input=document.createElement('input');
+  input.className=`cell ${extra}`.trim();input.dataset.field=field;input.setAttribute('aria-label',label);input.value=value||'';
+  return input;
+}
+function textCell(field,label,value,extra=''){
+  const area=document.createElement('textarea');
+  area.className=`cell ${extra}`.trim();area.dataset.field=field;area.setAttribute('aria-label',label);area.value=value||'';
+  return area;
+}
+function storedRow(specimen){
+  const row=document.createElement('tr');
+  row.dataset.id=specimen.id;
+  const photo=document.createElement('label');
+  photo.className='thumb photo-cell';photo.tabIndex=0;photo.title='Click to choose a specimen photo';
+  const upload=document.createElement('input');
+  upload.className='photo-upload';upload.type='file';upload.accept=PHOTO_ACCEPT;upload.setAttribute('aria-label','Upload specimen thumbnail');
+  const image=document.createElement('img');
+  image.src=SpecimenStore.DEMO_PHOTO;image.alt='Specimen thumbnail';
+  photo.append(upload,image);
+  const date=inputCell('date','Date',specimen.date,'date');date.type='date';
+  const status=document.createElement('select');
+  status.className='cell status';status.dataset.field='status';status.setAttribute('aria-label','Status');
+  STATUSES.forEach(name=>status.add(new Option(name,name,false,name===specimen.status)));
+  const cells=[
+    photo,
+    inputCell('common','Common Name',specimen.common,'searchable'),
+    inputCell('scientific','Scientific Name',specimen.scientific,'scientific searchable'),
+    inputCell('family','Family',specimen.family,'family searchable'),
+    inputCell('collector','Collector',specimen.collector,'searchable'),
+    date,
+    inputCell('personal',"Collector's Personal Number",specimen.personal,'searchable'),
+    status,
+    inputCell('collection','Collection Number',specimen.collection,'collection searchable'),
+    textCell('location','Location',specimen.location,'searchable'),
+    textCell('habitat','Surrounding Species / Habitat',specimen.habitat,'searchable'),
+    textCell('information','Information',specimen.information,'searchable')
+  ];
+  cells.forEach(content=>{const td=document.createElement('td');td.append(content);row.append(td)});
+  return row;
+}
+const specimenBody=document.querySelector('#specimen-rows');
+SpecimenStore.all().forEach(specimen=>specimenBody.append(storedRow(specimen)));
+// Save edits to saved rows back to storage.
+function saveEdit(event){
+  const field=event.target.dataset?.field;
+  const row=event.target.closest('tr[data-id]');
+  if(field&&row)SpecimenStore.update(row.dataset.id,{[field]:event.target.value});
+}
+specimenBody.addEventListener('input',saveEdit);
+specimenBody.addEventListener('change',saveEdit);
+</script>
 <script>
 const rows=[...document.querySelectorAll('#specimen-rows tr')];
 const filters={
@@ -147,12 +204,13 @@ document.querySelectorAll('.photo-upload').forEach(input=>{
   input.addEventListener('change',()=>{
     const file=input.files[0];if(!file)return;
     const cell=input.closest('.photo-cell');
-    const old=cell.querySelector('img');if(old)URL.revokeObjectURL(old.src);
+    const old=cell.querySelector('img');if(old){if(old.src.startsWith('blob:'))URL.revokeObjectURL(old.src);old.remove();}
     cell.querySelector('.photo-placeholder')?.remove();
     const image=document.createElement('img');image.alt='Specimen thumbnail';image.src=URL.createObjectURL(file);cell.append(image);
   });
 });
 document.querySelectorAll('.cell').forEach(field=>field.addEventListener('input',filterAndSort));
+filterAndSort();
 </script>
 </body>
 </html>

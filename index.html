@@ -98,7 +98,7 @@
       <p>Choose the stage that best describes where this specimen is in your collection process.</p>
       <ul class="status-list">
         <li><span class="dot"></span>Collected</li>
-        <li><span class="dot"></span>Freezing · Drying · Mounting</li>
+        <li><span class="dot"></span>Drying · Freezing · Mounting</li>
         <li><span class="dot"></span>Mounted · Labeled</li>
         <li><span class="dot"></span>Complete · Discarded</li>
       </ul>
@@ -106,6 +106,7 @@
   </div>
   <footer>BYU-H Herbarium · Specimen collection log</footer>
 </main>
+<script src="js/specimen-store.js"></script>
 <script>
 const form=document.querySelector('#specimen-form');
 const message=document.querySelector('#message');
@@ -178,42 +179,16 @@ form.addEventListener('submit',event=>{
   event.preventDefault();
   if(!form.reportValidity()) return;
   const data=new FormData(form);
-  const card=document.createElement('article');
-  card.className='entry';
-  const parts=[
-    ['Common name',data.get('common')],
-    ['Scientific name',data.get('scientific')],
-    ['Family',data.get('family')],
-    ['Collector',data.get('collector')],
-    ['Date',data.get('date')],
-    ['Personal no.',data.get('personal')],
-    ['Status',data.get('status')],
-    ['Collection no.',data.get('collection')],
-    ['Location',data.get('location')],
-    ['Habitat',data.get('habitat')],
-    ['Information',data.get('information')]
-  ];
-  for(const [label,value] of parts){
-    if(!value) continue;
-    const span=document.createElement('span');
-    const strong=document.createElement('strong');
-    strong.textContent=label+': ';
-    span.append(strong,document.createTextNode(value));
-    card.append(span);
+  const fields=['common','scientific','family','collector','date','personal','status','collection','location','habitat','information'];
+  const specimen=Object.fromEntries(fields.map(name=>[name,(data.get(name)||'').trim()]));
+  specimen.photoNames=selectedPhotos.map(file=>file.name);
+  try{
+    SpecimenStore.add(specimen);
+  }catch(error){
+    message.textContent='Could not save this specimen in the browser.';
+    return;
   }
-  if(selectedPhotos.length){
-    const photoInfo=document.createElement('span');
-    const strong=document.createElement('strong');
-    strong.textContent='Photos: ';
-    photoInfo.append(strong,document.createTextNode(selectedPhotos.map(file=>file.name).join(', ')));
-    card.append(photoInfo);
-  }
-  entries.prepend(card);
-  preview.classList.add('visible');
-  message.textContent='Specimen added to this page.';
-  form.reset();
-  selectedPhotos=[];
-  renderPhotos();
+  window.location.href='collection-log.html';
 });
 
 form.addEventListener('reset',()=>{
