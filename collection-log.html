@@ -14,6 +14,24 @@
   .subtitle{margin:7px 0 0;color:var(--muted);font-size:13px}
   .header-mark{width:54px;height:54px;flex:0 0 54px;display:block;border-radius:15px;overflow:hidden}
   .header-mark img{width:100%;height:100%;object-fit:cover;display:block}
+  .header-actions{display:flex;align-items:center;gap:16px;flex:0 0 auto}
+
+  .add-entry{
+    display:inline-block;
+    border-radius:9px;
+    background:var(--green);
+    color:white;
+    padding:12px 19px;
+    font-weight:700;
+    text-decoration:none;
+    white-space:nowrap;
+    box-shadow:0 5px 12px #315f4d24;
+    cursor:pointer;
+    transition:background .15s,transform .15s,box-shadow .15s}
+
+  .add-entry:hover,.add-entry:focus-visible{background:#1d4434;transform:translateY(-2px);box-shadow:0 9px 20px #315f4d40}
+  .add-entry:active{transform:translateY(0);box-shadow:0 3px 8px #315f4d2e}
+  .add-entry:focus-visible{outline:3px solid #9cc0a6;outline-offset:2px}
   .toolbar{background:var(--card);border:1px solid var(--line);border-radius:15px;padding:17px 18px;margin-bottom:14px;box-shadow:var(--shadow)}
   .toolbar-top{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:14px}
   h2{margin:0;font:500 21px Georgia,"Times New Roman",serif;color:var(--deep)}
@@ -44,10 +62,12 @@
   .table-note{display:flex;justify-content:space-between;gap:14px;padding:11px 4px;color:#849087;font-size:11px}
   footer{padding-top:20px;color:#909b92;text-align:center;font-size:10px}
   @media(max-width:1000px){.filters{grid-template-columns:repeat(3,minmax(0,1fr))}.filters .search{grid-column:span 3}}
-  @media(max-width:600px){.page{padding-top:18px}.header-mark{width:46px;height:46px;flex-basis:46px}.toolbar{padding:14px}.filters{grid-template-columns:repeat(2,minmax(0,1fr))}.filters .search{grid-column:1/-1}.toolbar-top{align-items:flex-start;flex-direction:column}.toolbar-bottom{align-items:flex-start;flex-direction:column}}
+  @media(max-width:600px){.page{padding-top:18px}header{flex-wrap:wrap}.header-mark{width:46px;height:46px;flex-basis:46px}.toolbar{padding:14px}.filters{grid-template-columns:repeat(2,minmax(0,1fr))}.filters .search{grid-column:1/-1}.toolbar-top{align-items:flex-start;flex-direction:column}.toolbar-bottom{align-items:flex-start;flex-direction:column}}
 </style>
+<link rel="stylesheet" href="css/nav.css">
 </head>
 <body>
+<nav class="site-nav" aria-label="Site"><a class="site-nav-brand" href="collection-log.html">BYU–H Herbarium</a><div class="site-nav-links"><a href="index.html">New Entry</a><a href="collection-log.html" aria-current="page">Collection Log</a><a href="specimen-log.html">Specimen Display</a></div></nav>
 <main class="page">
   <header>
     <div>
@@ -55,7 +75,10 @@
       <h1>Specimen Collection Log</h1>
       <p class="subtitle">A working log of specimens in collection order, with flexible views and filters.</p>
     </div>
-    <div class="header-mark"><img src="images/byu-h-logo.png" alt="BYU–Hawaii logo"></div>
+    <div class="header-actions">
+      <a class="add-entry" href="index.html">+ Add entry</a>
+      <div class="header-mark"><img src="images/byu-h-logo.png" alt="BYU–Hawaii logo"></div>
+    </div>
   </header>
 
   <section class="toolbar" aria-label="Specimen filters and display options">

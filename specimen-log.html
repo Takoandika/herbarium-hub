@@ -29,8 +29,9 @@
   .specimen-number{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:13px 15px;margin-top:23px;border:1px solid #e1e8de;border-radius:10px;background:#f7f8f2}.specimen-number span{color:#87948a;font-size:9px;font-weight:750;letter-spacing:.12em;text-transform:uppercase}.specimen-number strong{color:#375a46;font:600 13px ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.04em}
   .bottom-note{text-align:center;color:#8e988e;font-size:10px;letter-spacing:.04em;margin-top:24px}
   @media(max-width:850px){.specimen-card{grid-template-columns:1fr}.main-photo{height:min(76vw,590px)}.details{padding:32px clamp(24px,6vw,52px) 38px}}
-  @media(max-width:500px){.site-header{height:66px;padding:0 16px}.logo{width:39px;height:39px}.header-note{display:none}.gallery{padding:13px;gap:10px}.main-photo{height:78vw;min-height:280px}.thumb{width:66px;height:66px;flex-basis:66px}.fact{grid-template-columns:110px minmax(0,1fr);gap:10px}.page-title{margin-bottom:26px}}
+  @media(max-width:500px){.site-header{height:66px;padding:0 16px}.logo{width:39px;height:39px}.brand-name,.brand-caption{display:none}.gallery{padding:13px;gap:10px}.main-photo{height:78vw;min-height:280px}.thumb{width:66px;height:66px;flex-basis:66px}.fact{grid-template-columns:110px minmax(0,1fr);gap:10px}.page-title{margin-bottom:26px}}
 </style>
+<link rel="stylesheet" href="css/nav.css">
 </head>
 <body>
 <header class="site-header">
@@ -38,7 +39,7 @@
     <div class="logo"><img src="images/byu-h-logo.png" alt="BYU–Hawaii logo"></div>
     <div><span class="brand-name">BYU–Hawaii</span><span class="brand-caption">Herbarium collection</span></div>
   </div>
-  <span class="header-note">Botanical specimens · Oʻahu, Hawaiʻi</span>
+  <nav class="site-nav-links" aria-label="Site"><a href="index.html">New Entry</a><a href="collection-log.html">Collection Log</a><a href="specimen-log.html" aria-current="page">Specimen Display</a></nav>
 </header>
 <main>
   <section class="page-title"><p class="overline">A living record of island flora</p><h1>BYU-H Herbarium Hub</h1><div class="title-rule"></div></section>
