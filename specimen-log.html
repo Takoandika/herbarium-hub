@@ -8,7 +8,7 @@
   :root{--ink:#173b36;--deep:#123b34;--muted:#74847a;--line:#dfe7dd;--paper:#f7f6ef;--card:#fffefa;--leaf:#66836b;--pale:#edf2e9;--gold:#c8a365;--shadow:0 22px 60px #24433414}
   *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.55 ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
   .site-header{height:76px;padding:0 clamp(20px,6vw,90px);display:flex;align-items:center;justify-content:space-between;background:#fffefa;border-bottom:1px solid var(--line)}
-  .brand{display:flex;align-items:center;gap:13px}.logo{width:44px;height:44px;border:1px dashed #9aac9b;border-radius:12px;background:#eff3eb;display:grid;place-items:center;color:#607c65}.logo svg{width:25px;height:25px;stroke:currentColor}
+  .brand{display:flex;align-items:center;gap:13px}.logo{width:44px;height:44px;flex:0 0 auto;border-radius:12px;overflow:hidden;display:block}.logo img{width:100%;height:100%;object-fit:cover;display:block}
   .brand-name{font-size:12px;font-weight:750;letter-spacing:.07em;color:#294e40;text-transform:uppercase}.brand-caption{display:block;margin-top:2px;font-size:10px;letter-spacing:.11em;color:#87958a;text-transform:uppercase}
   .header-note{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:#89958c}
   main{max-width:1320px;margin:0 auto;padding:clamp(32px,5vw,66px) clamp(20px,5vw,68px) 70px}
@@ -35,7 +35,7 @@
 <body>
 <header class="site-header">
   <div class="brand">
-    <div class="logo" aria-label="University logo placeholder"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21V9m0 6c-5 0-7-3-7-7 4 0 7 2 7 7Zm0-3c0-4 2-7 7-7 0 4-2 7-7 7Z"/><path d="M7 21h10"/></svg></div>
+    <div class="logo"><img src="images/byu-h-logo.png" alt="BYU–Hawaii logo"></div>
     <div><span class="brand-name">BYU–Hawaii</span><span class="brand-caption">Herbarium collection</span></div>
   </div>
   <span class="header-note">Botanical specimens · Oʻahu, Hawaiʻi</span>
