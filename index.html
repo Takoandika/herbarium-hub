@@ -61,7 +61,7 @@
   </header>
   <div class="layout">
     <section class="form-card" aria-labelledby="entry-title">
-      <div class="section-head"><div><h2 id="entry-title">New specimen record</h2><p>Enter the collection details below.</p></div><span class="required-note"><span class="req">*</span> Required field</span></div>
+      <div class="section-head"><div><h2 id="entry-title">New specimen record</h2><p id="entry-intro">Enter the collection details below.</p></div><span class="required-note"><span class="req">*</span> Required field</span></div>
       <form id="specimen-form">
         <div class="fields">
           <div class="field"><label for="common">Common Name <span class="req">*</span></label><input class="control" id="common" name="common" placeholder="e.g. Butterfly pea flower" required></div>
@@ -90,7 +90,7 @@
             <p class="hint">Add pressed specimen photos, field photos, or both. Photo previews are temporary and are not saved to a database.</p>
           </div>
         </div>
-        <div class="actions"><button class="primary" type="submit">Add specimen</button><button class="secondary" type="reset">Clear form</button><span class="saved" id="message" role="status" aria-live="polite"></span></div>
+        <div class="actions"><button class="primary" type="submit" id="submit-button">Add specimen</button><button class="secondary" type="reset" id="secondary-button">Clear form</button><span class="saved" id="message" role="status" aria-live="polite"></span></div>
       </form>
       <section class="preview" id="preview" aria-live="polite"><h2>Recently added</h2><div id="entries"></div></section>
     </section>
@@ -177,6 +177,27 @@ uploadBox.addEventListener('drop',event=>{
   renderPhotos();
 });
 
+// Edit mode: index.html?edit=<id> loads that specimen into the form.
+const editId=new URLSearchParams(location.search).get('edit');
+const editing=editId?SpecimenStore.get(editId):null;
+if(editing){
+  document.title='Edit specimen · BYU-H Herbarium';
+  document.querySelector('#entry-title').textContent='Edit specimen record';
+  document.querySelector('#entry-intro').textContent='Make your changes below, then save them.';
+  document.querySelector('#submit-button').textContent='Save changes';
+  const cancel=document.querySelector('#secondary-button');
+  cancel.type='button';
+  cancel.textContent='Cancel';
+  cancel.addEventListener('click',()=>{window.location.href='collection-log.html'});
+  document.querySelector('.site-nav-links a[aria-current]')?.removeAttribute('aria-current');
+  for(const name of ['common','scientific','family','collector','date','personal','status','collection','location','habitat','information']){
+    if(form.elements[name])form.elements[name].value=editing[name]||'';
+  }
+  if(editing.photoNames?.length)photoCount.textContent=`Saved photos: ${editing.photoNames.join(', ')} · Choose photos to replace them`;
+}else if(editId){
+  message.textContent='That specimen could not be found. You can add a new one instead.';
+}
+
 form.addEventListener('submit',event=>{
   event.preventDefault();
   if(!form.reportValidity()) return;
@@ -185,7 +206,13 @@ form.addEventListener('submit',event=>{
   const specimen=Object.fromEntries(fields.map(name=>[name,(data.get(name)||'').trim()]));
   specimen.photoNames=selectedPhotos.map(file=>file.name);
   try{
-    SpecimenStore.add(specimen);
+    if(editing){
+      // Keep the earlier photo names unless new photos were chosen.
+      if(!selectedPhotos.length)delete specimen.photoNames;
+      SpecimenStore.update(editing.id,specimen);
+    }else{
+      SpecimenStore.add(specimen);
+    }
   }catch(error){
     message.textContent='Could not save this specimen in the browser.';
     return;

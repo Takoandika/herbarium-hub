@@ -45,8 +45,8 @@
   .toolbar-bottom p{margin:0;color:#859087;font-size:11px}
   button{font:inherit;cursor:pointer}.reset{border:1px solid #d8e1d8;background:#fffefa;color:#4e6758;border-radius:8px;padding:8px 12px;font-size:11px;font-weight:700}.reset:hover{background:#f1f5ef}
   .table-shell{overflow:auto;border:1px solid var(--line);border-radius:14px;background:var(--card);box-shadow:var(--shadow)}
-  table{border-collapse:separate;border-spacing:0;width:100%;min-width:1780px;table-layout:fixed}
-  col.photo{width:84px}col.common{width:190px}col.scientific{width:200px}col.family{width:120px}col.collector{width:170px}col.date{width:122px}col.personal{width:180px}col.status{width:145px}col.collection{width:155px}col.location{width:250px}col.habitat{width:290px}col.info{width:230px}
+  table{border-collapse:separate;border-spacing:0;width:100%;min-width:1870px;table-layout:fixed}
+  col.photo{width:84px}col.common{width:190px}col.scientific{width:200px}col.family{width:120px}col.collector{width:170px}col.date{width:122px}col.personal{width:180px}col.status{width:145px}col.collection{width:155px}col.location{width:250px}col.actions{width:90px}col.habitat{width:290px}col.info{width:230px}
   thead th{position:sticky;top:0;z-index:1;background:#eff3eb;color:#405e4f;text-align:left;padding:12px 10px;border-bottom:1px solid #d7e1d6;font-size:10px;line-height:1.25;font-weight:750;letter-spacing:.045em;text-transform:uppercase;vertical-align:bottom}
   thead th:first-child{left:0;z-index:2;text-align:center}
   tbody td{height:94px;padding:9px 8px;border-bottom:1px solid #e8ede7;border-right:1px solid #f0f2ee;vertical-align:middle;background:#fffefa}
@@ -54,10 +54,15 @@
   .thumb{display:block;width:58px;height:66px;margin:auto;border-radius:7px;overflow:hidden;border:1px solid #dfe7dc;background:#eef2e9}
   .thumb img{display:block;width:100%;height:100%;object-fit:cover}.photo-placeholder{display:grid;place-items:center;width:100%;height:100%;color:#7e9b7d}
   .photo-placeholder svg{width:28px;height:28px;stroke:currentColor}
-  .cell{width:100%;min-height:38px;border:1px solid transparent;border-radius:6px;background:transparent;padding:7px 6px;color:#385447;font:12px/1.4 inherit;outline:none}
-  .cell:hover{border-color:#e3e9e1}.cell:focus{border-color:#77977d;background:white;box-shadow:0 0 0 2px #648a7017}.cell::placeholder{color:#a4ada6;font-style:italic}
-  input.cell{font-family:inherit;font-size:12px}textarea.cell{display:block;min-height:56px;resize:vertical;font-family:inherit;font-size:12px}select.cell{font-family:inherit;font-size:12px;color:#385447}
-  .photo-upload{display:none}.photo-cell{cursor:pointer}.photo-cell:focus-visible{outline:2px solid #6c9075;outline-offset:2px}
+  .cell{color:#385447;font-size:12px;line-height:1.4;padding:0 4px;overflow-wrap:anywhere}
+  .cell.long{display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+  .cell.blank{color:#a4ada6}
+  .status-pill{display:inline-block;padding:3px 9px;border-radius:999px;background:var(--sage);color:#355c49;font-size:11px;font-weight:700;white-space:nowrap}
+  td.actions{text-align:center}
+  .edit-btn{display:inline-grid;place-items:center;width:36px;height:36px;border:1px solid #d8e1d8;border-radius:9px;background:#fff;color:var(--green);transition:background .15s,color .15s,border-color .15s,transform .15s}
+  .edit-btn svg{width:17px;height:17px}
+  .edit-btn:hover,.edit-btn:focus-visible{background:var(--green);border-color:var(--green);color:#fff;transform:translateY(-1px)}
+  .edit-btn:focus-visible{outline:3px solid #9cc0a6;outline-offset:2px}
   .empty{display:none;padding:40px;text-align:center;color:#7e8c82;font-size:13px;background:#fffefa}
   .table-note{display:flex;justify-content:space-between;gap:14px;padding:11px 4px;color:#849087;font-size:11px}
   footer{padding-top:20px;color:#909b92;text-align:center;font-size:10px}
@@ -91,31 +96,16 @@
       <div class="filter"><label for="status-filter">Status</label><select id="status-filter"><option value="">All statuses</option><option>Collected</option><option>Freezing</option><option>Drying</option><option>Mounting</option><option>Mounted</option><option>Labeled</option><option>Complete</option><option>Discarded</option></select></div>
       <div class="filter"><label for="sort-by">View order</label><select id="sort-by"><option value="collection">Order collected</option><option value="date">Date collected</option><option value="scientific">Genus &amp; species</option></select></div>
     </div>
-    <div class="toolbar-bottom"><p>Edit any cell to update its record. Filters and sorting update the visible rows.</p><button class="reset" id="reset-filters" type="button">Reset filters</button></div>
+    <div class="toolbar-bottom"><p>Use the pencil in the Actions column to edit a specimen. Filters and sorting update the visible rows.</p><button class="reset" id="reset-filters" type="button">Reset filters</button></div>
   </section>
 
   <section class="table-shell" aria-label="Specimen collection table">
     <table id="specimen-table">
-      <colgroup><col class="photo"><col class="common"><col class="scientific"><col class="family"><col class="collector"><col class="date"><col class="personal"><col class="status"><col class="collection"><col class="location"><col class="habitat"><col class="info"></colgroup>
+      <colgroup><col class="photo"><col class="common"><col class="scientific"><col class="family"><col class="collector"><col class="date"><col class="personal"><col class="status"><col class="collection"><col class="location"><col class="actions"><col class="habitat"><col class="info"></colgroup>
       <thead><tr>
-        <th scope="col">Photo</th><th scope="col">Common Name</th><th scope="col">Scientific Name</th><th scope="col">Family</th><th scope="col">Collector</th><th scope="col">Date</th><th scope="col">Collector's Personal Number</th><th scope="col">Status</th><th scope="col">Collection Number</th><th scope="col">Location</th><th scope="col">Surrounding Species / Habitat</th><th scope="col">Information</th>
+        <th scope="col">Photo</th><th scope="col">Common Name</th><th scope="col">Scientific Name</th><th scope="col">Family</th><th scope="col">Collector</th><th scope="col">Date</th><th scope="col">Collector's Personal Number</th><th scope="col">Status</th><th scope="col">Collection Number</th><th scope="col">Location</th><th scope="col">Actions</th><th scope="col">Surrounding Species / Habitat</th><th scope="col">Information</th>
       </tr></thead>
-      <tbody id="specimen-rows">
-        <tr data-collection="BYUH_26_50">
-          <td><label class="thumb photo-cell" tabindex="0" title="Click to choose a specimen photo"><input class="photo-upload" type="file" accept="image/png,image/jpeg,image/avif,image/heic,image/heif,.png,.jpg,.jpeg,.avif,.heic,.heif" aria-label="Upload specimen thumbnail"><img src="images/butterfly-pea.png" alt="Specimen thumbnail"></label></td>
-          <td><input class="cell searchable" aria-label="Common Name" value="Butterfly pea flower"></td>
-          <td><input class="cell scientific searchable" aria-label="Scientific Name" value="Clitoria ternatea"></td>
-          <td><input class="cell family searchable" aria-label="Family" value="Fabaceae"></td>
-          <td><input class="cell searchable" aria-label="Collector" value="Bella Rae Hunter"></td>
-          <td><input class="cell date" aria-label="Date" type="date" value="2026-05-27"></td>
-          <td><input class="cell searchable" aria-label="Collector's Personal Number" value="BRH-2"></td>
-          <td><select class="cell status"><option selected>Collected</option><option>Freezing</option><option>Drying</option><option>Mounting</option><option>Mounted</option><option>Labeled</option><option>Complete</option><option>Discarded</option></select></td>
-          <td><input class="cell collection searchable" aria-label="Collection Number" value="BYUH_26_50"></td>
-          <td><textarea class="cell searchable" aria-label="Location">Hauula, 21.60842 N -157.91246 W</textarea></td>
-          <td><textarea class="cell searchable" aria-label="Surrounding Species / Habitat">Growing up the back fence area. Some of the vine has died back already.</textarea></td>
-          <td><textarea class="cell searchable" aria-label="Information" placeholder="Enter information"></textarea></td>
-        </tr>
-      </tbody>
+      <tbody id="specimen-rows"></tbody>
     </table>
     <div class="empty" id="empty-state">No specimens match the current filters.</div>
   </section>
@@ -124,63 +114,9 @@
 </main>
 <script src="js/specimen-store.js"></script>
 <script>
-// Add a row for each specimen saved from the entry form.
-const STATUSES=['Collected','Freezing','Drying','Mounting','Mounted','Labeled','Complete','Discarded'];
-const PHOTO_ACCEPT='image/png,image/jpeg,image/avif,image/heic,image/heif,.png,.jpg,.jpeg,.avif,.heic,.heif';
-function inputCell(field,label,value,extra=''){
-  const input=document.createElement('input');
-  input.className=`cell ${extra}`.trim();input.dataset.field=field;input.setAttribute('aria-label',label);input.value=value||'';
-  return input;
-}
-function textCell(field,label,value,extra=''){
-  const area=document.createElement('textarea');
-  area.className=`cell ${extra}`.trim();area.dataset.field=field;area.setAttribute('aria-label',label);area.value=value||'';
-  return area;
-}
-function storedRow(specimen){
-  const row=document.createElement('tr');
-  row.dataset.id=specimen.id;
-  const photo=document.createElement('label');
-  photo.className='thumb photo-cell';photo.tabIndex=0;photo.title='Click to choose a specimen photo';
-  const upload=document.createElement('input');
-  upload.className='photo-upload';upload.type='file';upload.accept=PHOTO_ACCEPT;upload.setAttribute('aria-label','Upload specimen thumbnail');
-  const image=document.createElement('img');
-  image.src=SpecimenStore.DEMO_PHOTO;image.alt='Specimen thumbnail';
-  photo.append(upload,image);
-  const date=inputCell('date','Date',specimen.date,'date');date.type='date';
-  const status=document.createElement('select');
-  status.className='cell status';status.dataset.field='status';status.setAttribute('aria-label','Status');
-  STATUSES.forEach(name=>status.add(new Option(name,name,false,name===specimen.status)));
-  const cells=[
-    photo,
-    inputCell('common','Common Name',specimen.common,'searchable'),
-    inputCell('scientific','Scientific Name',specimen.scientific,'scientific searchable'),
-    inputCell('family','Family',specimen.family,'family searchable'),
-    inputCell('collector','Collector',specimen.collector,'searchable'),
-    date,
-    inputCell('personal',"Collector's Personal Number",specimen.personal,'searchable'),
-    status,
-    inputCell('collection','Collection Number',specimen.collection,'collection searchable'),
-    textCell('location','Location',specimen.location,'searchable'),
-    textCell('habitat','Surrounding Species / Habitat',specimen.habitat,'searchable'),
-    textCell('information','Information',specimen.information,'searchable')
-  ];
-  cells.forEach(content=>{const td=document.createElement('td');td.append(content);row.append(td)});
-  return row;
-}
-const specimenBody=document.querySelector('#specimen-rows');
-SpecimenStore.all().forEach(specimen=>specimenBody.append(storedRow(specimen)));
-// Save edits to saved rows back to storage.
-function saveEdit(event){
-  const field=event.target.dataset?.field;
-  const row=event.target.closest('tr[data-id]');
-  if(field&&row)SpecimenStore.update(row.dataset.id,{[field]:event.target.value});
-}
-specimenBody.addEventListener('input',saveEdit);
-specimenBody.addEventListener('change',saveEdit);
-</script>
-<script>
-const rows=[...document.querySelectorAll('#specimen-rows tr')];
+const tableBody=document.querySelector('#specimen-rows');
+const count=document.querySelector('#result-count');
+const empty=document.querySelector('#empty-state');
 const filters={
   search:document.querySelector('#search'),
   family:document.querySelector('#family-filter'),
@@ -189,30 +125,78 @@ const filters={
   status:document.querySelector('#status-filter'),
   sort:document.querySelector('#sort-by')
 };
-const tableBody=document.querySelector('#specimen-rows');
-const count=document.querySelector('#result-count');
-const empty=document.querySelector('#empty-state');
-function value(row,selector){return row.querySelector(selector)?.value.trim()||''}
+const PENCIL='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16.9 3.6a2.1 2.1 0 0 1 3 3L8.5 18 4 19.5 5.5 15Z"/><path d="m14.5 6 3.5 3.5"/></svg>';
+
+function formatDate(iso){
+  if(!iso)return '';
+  const date=new Date(iso+'T00:00:00');
+  return isNaN(date)?iso:date.toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});
+}
+function textCell(text,long=false){
+  const td=document.createElement('td');
+  const div=document.createElement('div');
+  div.className='cell'+(long?' long':'')+(text?'':' blank');
+  div.textContent=text||'—';
+  if(long&&text)div.title=text;
+  td.append(div);
+  return td;
+}
+function buildRow(specimen){
+  const row=document.createElement('tr');
+  const photo=document.createElement('td');
+  photo.innerHTML='<span class="thumb"><img alt=""></span>';
+  const img=photo.querySelector('img');
+  img.src=SpecimenStore.DEMO_PHOTO;img.alt=(specimen.common||'Specimen')+' photo';
+  const status=document.createElement('td');
+  if(specimen.status){const pill=document.createElement('span');pill.className='status-pill';pill.textContent=specimen.status;status.append(pill)}
+  const actions=document.createElement('td');
+  actions.className='actions';
+  const edit=document.createElement('a');
+  edit.className='edit-btn';
+  edit.href='index.html?edit='+encodeURIComponent(specimen.id);
+  edit.title='Edit specimen';
+  edit.setAttribute('aria-label','Edit '+(specimen.common||'specimen'));
+  edit.innerHTML=PENCIL;
+  actions.append(edit);
+  row.append(
+    photo,
+    textCell(specimen.common),
+    textCell(specimen.scientific),
+    textCell(specimen.family),
+    textCell(specimen.collector),
+    textCell(formatDate(specimen.date)),
+    textCell(specimen.personal),
+    status,
+    textCell(specimen.collection),
+    textCell(specimen.location,true),
+    actions,
+    textCell(specimen.habitat,true),
+    textCell(specimen.information,true)
+  );
+  return row;
+}
+
+const specimens=SpecimenStore.all().map(specimen=>({specimen,row:buildRow(specimen)}));
+const field=(s,name)=>(s[name]||'').trim().toLowerCase();
+
 function filterAndSort(){
   const query=filters.search.value.trim().toLowerCase();
   const familyQuery=filters.family.value.trim().toLowerCase();
   const genusQuery=filters.genus.value.trim().toLowerCase();
   const speciesQuery=filters.species.value.trim().toLowerCase();
   const statusQuery=filters.status.value.toLowerCase();
-  const visible=rows.filter(row=>{
-    const allText=[...row.querySelectorAll('input:not([type=file]),textarea,select')].map(field=>field.value).join(' ').toLowerCase();
-    const scientific=value(row,'.scientific').toLowerCase().split(/\s+/);
-    return (!query||allText.includes(query))&&(!familyQuery||value(row,'.family').toLowerCase().includes(familyQuery))&&(!genusQuery||(scientific[0]||'').includes(genusQuery))&&(!speciesQuery||(scientific[1]||'').includes(speciesQuery))&&(!statusQuery||value(row,'.status').toLowerCase()===statusQuery);
+  const visible=specimens.filter(({specimen:s})=>{
+    const allText=['common','scientific','family','collector','date','personal','status','collection','location','habitat','information'].map(name=>field(s,name)).join(' ')+' '+formatDate(s.date).toLowerCase();
+    const [genus='',species='']=field(s,'scientific').split(/\s+/);
+    return (!query||allText.includes(query))&&(!familyQuery||field(s,'family').includes(familyQuery))&&(!genusQuery||genus.includes(genusQuery))&&(!speciesQuery||species.includes(speciesQuery))&&(!statusQuery||field(s,'status')===statusQuery);
   });
   const sortMode=filters.sort.value;
-  visible.sort((a,b)=>{
-    if(sortMode==='date')return value(a,'.date').localeCompare(value(b,'.date'));
-    if(sortMode==='scientific')return value(a,'.scientific').localeCompare(value(b,'.scientific'));
-    return value(a,'.collection').localeCompare(value(b,'.collection'),undefined,{numeric:true});
+  visible.sort(({specimen:a},{specimen:b})=>{
+    if(sortMode==='date')return (a.date||'').localeCompare(b.date||'');
+    if(sortMode==='scientific')return (a.scientific||'').localeCompare(b.scientific||'');
+    return (a.collection||'').localeCompare(b.collection||'',undefined,{numeric:true});
   });
-  visible.forEach(row=>tableBody.append(row));
-  rows.filter(row=>!visible.includes(row)).forEach(row=>tableBody.append(row));
-  rows.forEach(row=>row.hidden=!visible.includes(row));
+  tableBody.replaceChildren(...visible.map(item=>item.row));
   count.textContent=`${visible.length} specimen${visible.length===1?'':'s'}`;
   empty.style.display=visible.length?'none':'block';
   document.querySelector('#specimen-table').style.display=visible.length?'table':'none';
@@ -223,16 +207,6 @@ filters.sort.addEventListener('change',filterAndSort);
 document.querySelector('#reset-filters').addEventListener('click',()=>{
   filters.search.value='';filters.family.value='';filters.genus.value='';filters.species.value='';filters.status.value='';filters.sort.value='collection';filterAndSort();
 });
-document.querySelectorAll('.photo-upload').forEach(input=>{
-  input.addEventListener('change',()=>{
-    const file=input.files[0];if(!file)return;
-    const cell=input.closest('.photo-cell');
-    const old=cell.querySelector('img');if(old){if(old.src.startsWith('blob:'))URL.revokeObjectURL(old.src);old.remove();}
-    cell.querySelector('.photo-placeholder')?.remove();
-    const image=document.createElement('img');image.alt='Specimen thumbnail';image.src=URL.createObjectURL(file);cell.append(image);
-  });
-});
-document.querySelectorAll('.cell').forEach(field=>field.addEventListener('input',filterAndSort));
 filterAndSort();
 </script>
 </body>
