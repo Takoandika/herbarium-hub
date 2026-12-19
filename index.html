@@ -35,12 +35,14 @@
   .upload-button{border:1px solid #cad8cc;background:#fffefa;border-radius:8px;padding:8px 12px;color:#365b49;font-size:12px;font-weight:700;cursor:pointer}
   .upload-button:hover{background:#f0f5ef}
   .file-input{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;clip-path:inset(50%)}
-  .photo-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:10px;margin-top:14px}
+  .photo-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-top:14px}
   .photo-tile{position:relative;min-width:0;border:1px solid var(--line);border-radius:9px;overflow:hidden;background:white}
   .photo-tile img{display:block;width:100%;height:95px;object-fit:cover;background:#eef1ec}
   .photo-tile .filename{padding:6px 8px;color:#63776a;font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .photo-tile .remove-photo{position:absolute;right:5px;top:5px;width:24px;height:24px;border:0;border-radius:50%;background:#173b36dd;color:white;font-size:16px;line-height:1;cursor:pointer}
   .photo-tile .unsupported{height:95px;display:grid;place-items:center;text-align:center;padding:8px;color:#6d7e72;font-size:11px;background:#eef1ec}
+  .photo-tile .photo-kind{display:block;width:calc(100% - 12px);margin:6px 6px 0;height:28px;border:1px solid #d6e0d7;border-radius:7px;background:#fff;padding:3px 6px;color:#35564a;font:inherit;font-size:11px;font-weight:700}
+  .photo-tile[data-kind="pressed"]{border-color:#9db7a2;box-shadow:0 0 0 1px #9db7a2}
   .photo-count{margin:9px 0 0;color:#829087;font-size:11px}
   .label-maker{border:1px solid var(--line);border-radius:12px;background:#f8faf5;padding:16px;display:grid;grid-template-columns:minmax(0,1fr) 210px;gap:18px;align-items:start}
   .label-sheet{background:#fff;border:1px solid #d6e0d7;border-radius:4px;box-shadow:0 8px 22px #23493a1c;overflow:hidden;aspect-ratio:786.75/765}
@@ -106,7 +108,7 @@
               <div class="photo-grid" id="photo-grid"></div>
               <p class="photo-count" id="photo-count">PNG, JPEG, AVIF, HEIC, and HEIF · Multiple photos allowed</p>
             </div>
-            <p class="hint">Add pressed specimen photos, field photos, or both. Photo previews are temporary and are not saved to a database.</p>
+            <p class="hint">Add pressed specimen photos, field photos, or both, and choose which each one is. Photos are saved in this browser with the specimen.</p>
           </div>
           <div class="field full">
             <label id="label-title">Specimen Label</label>
@@ -142,6 +144,7 @@
   <footer>BYU-H Herbarium · Specimen collection log</footer>
 </main>
 <script src="js/specimen-store.js"></script>
+<script src="js/photo-store.js"></script>
 <script src="js/vendor/jspdf.umd.min.js"></script>
 <script src="js/label-assets.js"></script>
 <script src="js/specimen-label.js"></script>
@@ -155,50 +158,64 @@ const photoGrid=document.querySelector('#photo-grid');
 const photoCount=document.querySelector('#photo-count');
 const uploadBox=document.querySelector('#upload-box');
 const FIELDS=['common','hawaiian','scientific','family','collector','date','time','personal','status','collection','location','gps','information','habitat'];
+// The photos in the form: new files ({file}) and, when editing, the ones already kept ({id}); each has a kind.
 let selectedPhotos=[];
-
+const urls=new Map();   // a preview's object URL, per photo
+function previewUrl(p){if(!urls.has(p)){urls.set(p,URL.createObjectURL(p.file||p.thumb||p.blob))}return urls.get(p)}
+function addFiles(files){
+  for(const file of files){
+    const kind=selectedPhotos.some(p=>p.kind==='pressed')?'field':'pressed';   // the first is the pressed specimen, the rest field photos (change either)
+    selectedPhotos.push({file,name:file.name,kind});
+  }
+  renderPhotos();
+}
 function renderPhotos(){
   photoGrid.replaceChildren();
-  selectedPhotos.forEach((file,index)=>{
+  selectedPhotos.forEach((photo,index)=>{
     const tile=document.createElement('div');
     tile.className='photo-tile';
     const image=document.createElement('img');
-    image.alt=file.name;
-    const url=URL.createObjectURL(file);
-    image.src=url;
+    image.alt=photo.name;
+    image.src=previewUrl(photo);
     image.addEventListener('error',()=>{
       image.remove();
       const unsupported=document.createElement('div');
       unsupported.className='unsupported';
       unsupported.textContent='Preview unavailable';
       tile.prepend(unsupported);
-      URL.revokeObjectURL(url);
     },{once:true});
+    const kind=document.createElement('select');
+    kind.className='photo-kind';
+    kind.setAttribute('aria-label','What '+photo.name+' shows');
+    for(const [value,text] of Object.entries(PhotoStore.KINDS))kind.add(new Option(text,value,false,photo.kind===value));
+    kind.addEventListener('change',()=>{photo.kind=kind.value;tile.dataset.kind=kind.value});
+    tile.dataset.kind=photo.kind;
     const filename=document.createElement('div');
     filename.className='filename';
-    filename.textContent=file.name;
+    filename.textContent=photo.name;
+    filename.title=photo.name;
     const remove=document.createElement('button');
     remove.type='button';
     remove.className='remove-photo';
-    remove.setAttribute('aria-label','Remove '+file.name);
+    remove.setAttribute('aria-label','Remove '+photo.name);
     remove.textContent='×';
     remove.addEventListener('click',()=>{
       selectedPhotos.splice(index,1);
+      if(urls.has(photo)){URL.revokeObjectURL(urls.get(photo));urls.delete(photo)}
       renderPhotos();
     });
-    tile.append(image,filename,remove);
+    tile.append(image,kind,filename,remove);
     photoGrid.append(tile);
   });
   photoCount.textContent=selectedPhotos.length
-    ? `${selectedPhotos.length} photo${selectedPhotos.length===1?'':'s'} selected`
+    ? `${selectedPhotos.length} photo${selectedPhotos.length===1?'':'s'} · choose Pressed specimen or Field photo for each`
     : 'PNG, JPEG, AVIF, HEIC, and HEIF · Multiple photos allowed';
 }
 
 document.querySelector('#choose-photos').addEventListener('click',()=>photoInput.click());
 photoInput.addEventListener('change',()=>{
-  selectedPhotos.push(...Array.from(photoInput.files));
+  addFiles(Array.from(photoInput.files));
   photoInput.value='';
-  renderPhotos();
 });
 uploadBox.addEventListener('dragover',event=>{
   event.preventDefault();
@@ -208,10 +225,9 @@ uploadBox.addEventListener('dragleave',()=>uploadBox.classList.remove('dragover'
 uploadBox.addEventListener('drop',event=>{
   event.preventDefault();
   uploadBox.classList.remove('dragover');
-  selectedPhotos.push(...Array.from(event.dataTransfer.files).filter(file=>
+  addFiles(Array.from(event.dataTransfer.files).filter(file=>
     file.type.startsWith('image/') || /\.(png|jpe?g|avif|heic|heif)$/i.test(file.name)
   ));
-  renderPhotos();
 });
 
 // Edit mode: index.html?edit=<id> loads that specimen into the form.
@@ -232,28 +248,40 @@ if(editing){
   }
   // records from before the GPS field kept the coordinates at the end of Location: split them out
   if(!editing.gps){const loc=SpecimenLabel.splitLocation(editing.location);if(loc.gps){form.elements.location.value=loc.place;form.elements.gps.value=loc.gps}}
-  if(editing.photoNames?.length)photoCount.textContent=`Saved photos: ${editing.photoNames.join(', ')} · Choose photos to replace them`;
+  // the photos already kept for this specimen
+  PhotoStore.list(editing.id).then(kept=>{
+    if(kept.length){selectedPhotos=[...kept.map(p=>({id:p.id,name:p.name,kind:p.kind,thumb:p.thumb,blob:p.blob})),...selectedPhotos];renderPhotos()}
+    else if(editing.photoNames?.length)photoCount.textContent=`Earlier photos (names only, the pictures weren't saved): ${editing.photoNames.join(', ')} · Choose photos to add them`;
+  }).catch(()=>{});
 }else if(editId){
   message.textContent='That specimen could not be found. You can add a new one instead.';
 }
 
-form.addEventListener('submit',event=>{
+form.addEventListener('submit',async event=>{
   event.preventDefault();
   if(!form.reportValidity()) return;
   const data=new FormData(form);
   const specimen=Object.fromEntries(FIELDS.map(name=>[name,(data.get(name)||'').trim()]));
-  specimen.photoNames=selectedPhotos.map(file=>file.name);
+  const submit=document.querySelector('#submit-button');
+  let id;
   try{
-    if(editing){
-      // Keep the earlier photo names unless new photos were chosen.
-      if(!selectedPhotos.length)delete specimen.photoNames;
-      SpecimenStore.update(editing.id,specimen);
-    }else{
-      SpecimenStore.add(specimen);
-    }
+    if(editing){SpecimenStore.update(editing.id,specimen);id=editing.id}
+    else id=SpecimenStore.add(specimen).id;
   }catch(error){
     message.textContent='Could not save this specimen in the browser.';
     return;
+  }
+  // then its photos (shrinking big ones takes a moment)
+  if(selectedPhotos.length||editing){
+    submit.disabled=true;message.textContent=selectedPhotos.some(p=>p.file)?'Saving photos…':'';
+    try{
+      const names=await PhotoStore.setFor(id,selectedPhotos.map(p=>p.file?{file:p.file,kind:p.kind}:{id:p.id,name:p.name,kind:p.kind}));
+      if(names.length||!editing?.photoNames?.length)SpecimenStore.update(id,{photoNames:names});   // (an older record's names stay until it has real photos)
+    }catch(error){
+      submit.disabled=false;
+      message.textContent='The specimen was saved, but its photos could not be: '+((error&&error.message)||'the browser refused to keep them');
+      return;
+    }
   }
   window.location.href='collection-log.html';
 });

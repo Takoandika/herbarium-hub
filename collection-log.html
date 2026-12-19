@@ -129,10 +129,11 @@
     </table>
     <div class="empty" id="empty-state">No specimens match the current filters.</div>
   </section>
-  <div class="table-note"><span>Every specimen shows the same sample photo for now.</span><span>Scroll horizontally to see every column.</span></div>
+  <div class="table-note"><span>Specimens with no photos yet show a sample photo.</span><span>Scroll horizontally to see every column.</span></div>
   <footer>BYU-H Herbarium · Specimen Collection Log</footer>
 </main>
 <script src="js/specimen-store.js"></script>
+<script src="js/photo-store.js"></script>
 <script src="js/vendor/jspdf.umd.min.js"></script>
 <script src="js/label-assets.js"></script>
 <script src="js/specimen-label.js"></script>
@@ -228,6 +229,15 @@ function buildRow(specimen){
 const picked=new Set();   // the specimens chosen for Print labels, by id
 const specimens=SpecimenStore.all().map(specimen=>({specimen,row:buildRow(specimen)}));
 let visibleNow=[];
+// each specimen's own photo (its pressed specimen photo first); the sample photo where it has none
+PhotoStore.covers().then(covers=>{
+  for(const {specimen,row} of specimens){
+    const p=covers.get(specimen.id);if(!p)continue;
+    const img=row.querySelector('.thumb img');
+    img.src=URL.createObjectURL(p.thumb||p.blob);
+    img.alt=(specimen.common||'Specimen')+' · '+(PhotoStore.KINDS[p.kind]||'photo');
+  }
+}).catch(()=>{});
 const field=(s,name)=>(s[name]||'').trim().toLowerCase();
 
 function filterAndSort(){

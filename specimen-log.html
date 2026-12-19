@@ -21,6 +21,8 @@
   .photo-art svg{width:min(72%,440px);height:min(85%,520px);filter:drop-shadow(0 15px 16px #263f291a)}
   .image-caption{position:absolute;left:14px;bottom:13px;padding:6px 10px;background:#fffefaeb;border:1px solid #ffffffa6;border-radius:30px;color:#53685a;font-size:10px;letter-spacing:.04em}
   .thumb-row{display:flex;gap:10px;overflow-x:auto;padding:1px 1px 4px}.thumb{width:78px;height:78px;flex:0 0 78px;border:2px solid transparent;padding:0;border-radius:9px;overflow:hidden;background:#dfe6da;cursor:pointer;opacity:.78;transition:opacity .15s,border-color .15s}.thumb:hover{opacity:1}.thumb.active{border-color:#66836b;opacity:1}.thumb img{width:100%;height:100%;object-fit:cover;display:block}.thumb-art{width:100%;height:100%;display:grid;place-items:center;background:linear-gradient(135deg,#f3f2e8,#dfe8d9);color:#729073}.thumb-art svg{width:35px;height:42px}
+  .thumb{position:relative}.thumb-tag{position:absolute;left:4px;bottom:4px;padding:1px 6px;border-radius:999px;background:#173b36d9;color:#fff;font-size:9px;font-weight:700;letter-spacing:.03em}
+  .gallery-count{color:#6f8274;font-size:11px;margin-bottom:-4px}
   .details{padding:clamp(28px,4.2vw,58px);display:flex;flex-direction:column;justify-content:center}.record-kicker{margin:0 0 13px;color:#7b927f;text-transform:uppercase;letter-spacing:.18em;font-size:10px;font-weight:750}
   h2{margin:0;color:var(--deep);font:italic 500 clamp(29px,3.5vw,42px)/1.12 Georgia,"Times New Roman",serif;letter-spacing:-.025em}.common-name{margin:10px 0 20px;color:#718178;font:italic 17px Georgia,"Times New Roman",serif}
   .family-pill{align-self:flex-start;border:1px solid #dce5db;border-radius:30px;padding:6px 11px;color:#55705e;background:#f6f8f2;font-size:10px;letter-spacing:.1em;text-transform:uppercase}
@@ -54,6 +56,7 @@
         <div class="photo-art" id="photo-art"><img id="main-img" src="images/butterfly-pea.png" alt="Butterfly pea flower specimen"></div>
         <span class="image-caption" id="image-caption">Butterfly pea flower specimen</span>
       </div>
+      <div class="gallery-count" id="gallery-count">Sample photo · no photos added yet</div>
       <div class="thumb-row" id="thumb-row" aria-label="Choose a specimen photo">
         <button class="thumb active" id="thumb-btn" type="button" aria-label="Butterfly pea flower specimen"><img id="thumb-img" src="images/butterfly-pea.png" alt="Butterfly pea flower specimen"></button>
       </div>
@@ -82,6 +85,7 @@
   <p class="bottom-note">Specimen record · BYU-H Herbarium · Hawaiʻi</p>
 </main>
 <script src="js/specimen-store.js"></script>
+<script src="js/photo-store.js"></script>
 <script>
 // Fill the page from the specimen named in the address (specimen-log.html?id=...), as the collection log links to it.
 (function showSpecimen(){
@@ -109,25 +113,42 @@
   document.querySelector('#thumb-btn').setAttribute('aria-label',alt);
   document.querySelector('#image-caption').textContent=alt;
   document.title=name+' · BYU-H Herbarium Hub';
+  PhotoStore.list(s.id).then(photos=>showPhotos(photos,name)).catch(()=>{});
 })();
-// Photo thumbnails can be wired to specimen images as they become available.
+// The gallery: the specimen's own photos (pressed specimen first, then field photos), or the sample photo.
 const mainPhoto=document.querySelector('#main-photo');
 const photoArt=document.querySelector('#photo-art');
 const caption=document.querySelector('#image-caption');
-document.querySelectorAll('.thumb').forEach(button=>button.addEventListener('click',()=>{
-  document.querySelectorAll('.thumb').forEach(item=>item.classList.remove('active'));
-  button.classList.add('active');
-  const image=button.querySelector('img');
-  if(image){
-    photoArt.innerHTML='';
-    const large=document.createElement('img');large.src=image.src;large.alt=image.alt;photoArt.append(large);
-    caption.textContent=image.alt||'Specimen photograph';
-  }else{
-    photoArt.innerHTML=`<svg viewBox="0 0 440 540" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M221 492C226 406 223 326 214 249C205 172 197 114 173 54" stroke="#526F4E" stroke-width="7" stroke-linecap="round"/><path d="M216 287C176 224 132 193 77 177" stroke="#526F4E" stroke-width="5" stroke-linecap="round"/><path d="M219 339C270 267 316 237 366 221" stroke="#526F4E" stroke-width="5" stroke-linecap="round"/><path d="M78 177C109 142 161 151 190 205C149 226 102 215 78 177Z" fill="#75956B" stroke="#496D4D" stroke-width="3"/><path d="M365 221C343 174 296 167 251 201C276 242 327 250 365 221Z" fill="#819E70" stroke="#496D4D" stroke-width="3"/><path d="M177 55C183 12 220 14 231 43C253 19 283 39 270 67C305 61 313 91 288 105C310 125 286 151 259 136C248 169 216 160 213 132C187 154 163 134 179 109C147 101 151 72 177 55Z" fill="#7861A0" stroke="#5D4B83" stroke-width="3"/><path d="M217 132C226 113 248 105 263 114C254 137 234 148 217 132Z" fill="#efd57e" stroke="#bd9e4d" stroke-width="2"/></svg>`;
-    caption.textContent='Illustrative specimen image';
-  }
-}));
-mainPhoto.addEventListener('keydown',event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();}});
+const thumbRow=document.querySelector('#thumb-row');
+let fullUrl=null;   // the photo on show, to open full size
+function showPhoto(button){
+  thumbRow.querySelectorAll('.thumb').forEach(item=>item.classList.toggle('active',item===button));
+  const large=document.createElement('img');large.src=button.dataset.full;large.alt=button.dataset.alt;
+  photoArt.replaceChildren(large);
+  caption.textContent=button.dataset.caption;
+  fullUrl=button.dataset.full;
+}
+function showPhotos(photos,name){
+  if(!photos.length)return;   // none yet: the sample photo stays
+  thumbRow.replaceChildren(...photos.map(p=>{
+    const full=URL.createObjectURL(p.blob),label=PhotoStore.KINDS[p.kind]||'Photo';
+    const b=document.createElement('button');
+    b.type='button';b.className='thumb';
+    b.dataset.full=full;b.dataset.alt=`${name} · ${label}`;b.dataset.caption=label;
+    b.setAttribute('aria-label',`${label}: ${p.name}`);b.title=`${label} · ${p.name}`;
+    const img=document.createElement('img');img.src=p.thumb?URL.createObjectURL(p.thumb):full;img.alt='';
+    const tag=document.createElement('span');tag.className='thumb-tag';tag.textContent=p.kind==='pressed'?'Pressed':'Field';
+    b.append(img,tag);
+    b.addEventListener('click',()=>showPhoto(b));
+    return b;
+  }));
+  document.querySelector('#gallery-count').textContent=`${photos.length} photo${photos.length===1?'':'s'}`;
+  showPhoto(thumbRow.querySelector('.thumb'));
+}
+// the photo on show, full size, in a new tab
+const openFull=()=>{if(fullUrl)window.open(fullUrl,'_blank')};
+mainPhoto.addEventListener('click',openFull);
+mainPhoto.addEventListener('keydown',event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();openFull()}});
 </script>
 </body>
 </html>
