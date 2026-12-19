@@ -95,6 +95,8 @@
           <div class="field wide"><label for="gps">GPS</label><input class="control" id="gps" name="gps" placeholder="e.g. 21.60842 N -157.91246 W"></div>
           <div class="field full"><label for="information">Plant Information</label><textarea class="control" id="information" name="information" placeholder="e.g. Additional observations, identification notes, or collection details"></textarea><p class="hint">Printed on the label.</p></div>
           <div class="field-break" role="separator" aria-labelledby="additional-title"><h3 id="additional-title">Additional information</h3><hr><p>Kept with the specimen record, but not printed on the label.</p></div>
+          <div class="field wide"><label for="cabinet">Cabinet Location</label><input class="control" id="cabinet" name="cabinet" placeholder="e.g. Cabinet 3, Shelf B"></div>
+          <div class="field wide"><label for="filing">Filing Status</label><select class="control" id="filing" name="filing"><option>Proposed</option><option>Filed</option></select></div>
           <div class="field full"><label for="habitat">Surrounding Species / Habitat</label><textarea class="control" id="habitat" name="habitat" placeholder="e.g. Growing up the back fence area. Some of the vine has died back already."></textarea></div>
           <div class="field full">
             <label for="photos">Specimen Photos</label>
@@ -157,7 +159,7 @@ const photoInput=document.querySelector('#photos');
 const photoGrid=document.querySelector('#photo-grid');
 const photoCount=document.querySelector('#photo-count');
 const uploadBox=document.querySelector('#upload-box');
-const FIELDS=['common','hawaiian','scientific','family','collector','date','time','personal','status','collection','location','gps','information','habitat'];
+const FIELDS=['common','hawaiian','scientific','family','collector','date','time','personal','status','collection','location','gps','information','cabinet','filing','habitat'];
 // The photos in the form: new files ({file}) and, when editing, the ones already kept ({id}); each has a kind.
 let selectedPhotos=[];
 const urls=new Map();   // a preview's object URL, per photo
@@ -244,7 +246,7 @@ if(editing){
   cancel.addEventListener('click',()=>{window.location.href='collection-log.html'});
   document.querySelector('.site-nav-links a[aria-current]')?.removeAttribute('aria-current');
   for(const name of FIELDS){
-    if(form.elements[name])form.elements[name].value=editing[name]||'';
+    if(form.elements[name])form.elements[name].value=editing[name]||(name==='filing'?'Proposed':'');
   }
   // records from before the GPS field kept the coordinates at the end of Location: split them out
   if(!editing.gps){const loc=SpecimenLabel.splitLocation(editing.location);if(loc.gps){form.elements.location.value=loc.place;form.elements.gps.value=loc.gps}}

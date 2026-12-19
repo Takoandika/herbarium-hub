@@ -73,6 +73,8 @@
         <div class="fact"><dt>Date collected</dt><dd id="f-date">27 May 2026</dd></div>
         <div class="fact"><dt>Personal number</dt><dd id="f-personal">BRH-2</dd></div>
         <div class="fact"><dt>Status</dt><dd id="f-status">Collected</dd></div>
+        <div class="fact"><dt>Cabinet location</dt><dd id="f-cabinet">—</dd></div>
+        <div class="fact"><dt>Filing status</dt><dd id="f-filing">Proposed</dd></div>
         <div class="fact"><dt>Location</dt><dd id="f-location">Hauʻula, Oʻahu</dd></div>
         <div class="fact"><dt>GPS</dt><dd id="f-gps">21.60842 N · −157.91246 W</dd></div>
         <div class="fact long"><dt>Plant information</dt><dd id="f-information">—</dd></div>
@@ -98,7 +100,7 @@
   const name=s.common||s.scientific||'Specimen';
   set('#f-scientific',s.scientific);set('#f-common',s.common);
   const hw=document.querySelector('#f-hawaiian');hw.hidden=!s.hawaiian;hw.textContent=s.hawaiian?'Hawaiian name: '+s.hawaiian:'';set('#f-family',s.family);
-  set('#f-collector',s.collector);set('#f-personal',s.personal);set('#f-status',s.status);
+  set('#f-collector',s.collector);set('#f-personal',s.personal);set('#f-status',s.status);set('#f-cabinet',s.cabinet);set('#f-filing',s.filing||'Proposed');
   set('#f-habitat',s.habitat);set('#f-information',s.information);set('#f-collection',s.collection);
   set('#f-date',[date&&!isNaN(date)?date.toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'}):s.date,s.time].filter(Boolean).join(' · '));
   // A place name, then its coordinates on a second line ("Hauʻula, 21.60842 N -157.91246 W")

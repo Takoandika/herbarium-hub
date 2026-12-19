@@ -45,8 +45,8 @@
   .toolbar-bottom p{margin:0;color:#859087;font-size:11px}
   button{font:inherit;cursor:pointer}.reset{border:1px solid #d8e1d8;background:#fffefa;color:#4e6758;border-radius:8px;padding:8px 12px;font-size:11px;font-weight:700}.reset:hover{background:#f1f5ef}
   .table-shell{overflow:auto;border:1px solid var(--line);border-radius:14px;background:var(--card);box-shadow:var(--shadow)}
-  table{border-collapse:separate;border-spacing:0;width:100%;min-width:1554px;table-layout:fixed}
-  col.photo{width:68px}col.common{width:130px}col.scientific{width:140px}col.family{width:96px}col.collector{width:120px}col.date{width:96px}col.personal{width:92px}col.status{width:96px}col.collection{width:104px}col.location{width:120px}col.actions{width:64px}col.print{width:72px}col.habitat{width:190px}col.info{width:166px}
+  table{border-collapse:separate;border-spacing:0;width:100%;min-width:1774px;table-layout:fixed}
+  col.photo{width:68px}col.common{width:130px}col.scientific{width:140px}col.family{width:96px}col.collector{width:120px}col.date{width:96px}col.personal{width:92px}col.status{width:96px}col.collection{width:104px}col.location{width:120px}col.actions{width:64px}col.print{width:72px}col.cabinet{width:124px}col.filing{width:96px}col.habitat{width:190px}col.info{width:166px}
   thead th{position:sticky;top:0;z-index:1;background:#eff3eb;color:#405e4f;text-align:left;padding:11px 7px;border-bottom:1px solid #d7e1d6;font-size:10px;line-height:1.25;font-weight:750;letter-spacing:.045em;text-transform:uppercase;vertical-align:bottom}
   thead th:first-child{left:0;z-index:2;text-align:center}
   tbody td{height:76px;padding:7px 5px;border-bottom:1px solid #e8ede7;border-right:1px solid #f0f2ee;vertical-align:middle;background:#fffefa}
@@ -59,6 +59,9 @@
   .cell{color:#385447;font-size:12px;line-height:1.4;padding:0 4px;overflow-wrap:anywhere}
   .cell.long{display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
   .cell.blank{color:#a4ada6}
+  .filing-chip{display:inline-block;padding:3px 10px;border-radius:999px;font-size:11px;font-weight:700;white-space:nowrap;border:1px solid}
+  .filing-chip.proposed{background:#fbf3e4;border-color:#ecd7ae;color:#8a6224}
+  .filing-chip.filed{background:#e5f0e8;border-color:#b8d3bf;color:#285c40}
   .status-pill{display:inline-block;padding:3px 9px;border-radius:999px;background:var(--sage);color:#355c49;font-size:11px;font-weight:700;white-space:nowrap}
   td.actions{text-align:center}
   .edit-btn{display:inline-grid;place-items:center;width:36px;height:36px;border:1px solid #d8e1d8;border-radius:9px;background:#fff;color:var(--green);transition:background .15s,color .15s,border-color .15s,transform .15s}
@@ -121,9 +124,9 @@
   </div>
   <section class="table-shell" id="table-shell" aria-label="Specimen collection table">
     <table id="specimen-table">
-      <colgroup><col class="photo"><col class="common"><col class="scientific"><col class="family"><col class="collector"><col class="date"><col class="personal"><col class="status"><col class="collection"><col class="location"><col class="actions"><col class="print"><col class="habitat"><col class="info"></colgroup>
+      <colgroup><col class="photo"><col class="common"><col class="scientific"><col class="family"><col class="collector"><col class="date"><col class="personal"><col class="status"><col class="collection"><col class="location"><col class="actions"><col class="print"><col class="cabinet"><col class="filing"><col class="habitat"><col class="info"></colgroup>
       <thead><tr>
-        <th scope="col">Photo</th><th scope="col">Common Name</th><th scope="col">Scientific Name</th><th scope="col">Family</th><th scope="col">Collected By</th><th scope="col">Date</th><th scope="col">Collector's Personal Number</th><th scope="col">Status</th><th scope="col">Collection Number</th><th scope="col">Location</th><th scope="col">Actions</th><th scope="col" class="print-head" id="print-head">Print label</th><th scope="col">Surrounding Species / Habitat</th><th scope="col">Plant Information</th>
+        <th scope="col">Photo</th><th scope="col">Common Name</th><th scope="col">Scientific Name</th><th scope="col">Family</th><th scope="col">Collected By</th><th scope="col">Date</th><th scope="col">Collector's Personal Number</th><th scope="col">Status</th><th scope="col">Collection Number</th><th scope="col">Location</th><th scope="col">Actions</th><th scope="col" class="print-head" id="print-head">Print label</th><th scope="col">Cabinet Location</th><th scope="col">Filing Status</th><th scope="col">Surrounding Species / Habitat</th><th scope="col">Plant Information</th>
       </tr></thead>
       <tbody id="specimen-rows"></tbody>
     </table>
@@ -166,6 +169,12 @@ function textCell(text,long=false){
   return td;
 }
 function specimenUrl(specimen){return 'specimen-log.html?id='+encodeURIComponent(specimen.id)}
+// Filing Status: a chip, Proposed or Filed (a specimen not yet given one is Proposed)
+function filingCell(value){
+  const td=document.createElement('td'),chip=document.createElement('span'),filed=value==='Filed';
+  chip.className='filing-chip '+(filed?'filed':'proposed');chip.textContent=filed?'Filed':'Proposed';
+  td.append(chip);return td;
+}
 function buildRow(specimen){
   const row=document.createElement('tr');
   // The whole row opens the specimen's log page (click, or Enter when the row has focus).
@@ -220,6 +229,8 @@ function buildRow(specimen){
     textCell([specimen.location,specimen.gps].map(v=>(v||'').trim()).filter(Boolean).join(', '),true),
     actions,
     printCell,
+    textCell(specimen.cabinet),
+    filingCell(specimen.filing),
     textCell(specimen.habitat,true),
     textCell(specimen.information,true)
   );
@@ -247,7 +258,7 @@ function filterAndSort(){
   const speciesQuery=filters.species.value.trim().toLowerCase();
   const statusQuery=filters.status.value.toLowerCase();
   const visible=specimens.filter(({specimen:s})=>{
-    const allText=['common','hawaiian','scientific','family','collector','date','time','personal','status','collection','location','gps','habitat','information'].map(name=>field(s,name)).join(' ')+' '+formatDate(s.date).toLowerCase();
+    const allText=['common','hawaiian','scientific','family','collector','date','time','personal','status','collection','location','gps','cabinet','filing','habitat','information'].map(name=>field(s,name)).join(' ')+' '+formatDate(s.date).toLowerCase();
     const [genus='',species='']=field(s,'scientific').split(/\s+/);
     return (!query||allText.includes(query))&&(!familyQuery||field(s,'family').includes(familyQuery))&&(!genusQuery||genus.includes(genusQuery))&&(!speciesQuery||species.includes(speciesQuery))&&(!statusQuery||field(s,'status')===statusQuery);
   });
