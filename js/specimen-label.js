@@ -115,27 +115,47 @@ const SpecimenLabel=(()=>{
   }
 
   // ── The PDF: the same runs, Montserrat embedded, the page the example's size ──
-  function pdf(specimen){
+  // One label, or several (an array): one page each, in order.
+  function pdf(specimens){
+    const list=Array.isArray(specimens)?specimens:[specimens];
     const {jsPDF}=window.jspdf;
     const doc=new jsPDF({unit:'pt',format:[PAGE.w,PAGE.h],orientation:'landscape',compress:true});
     for(const [k,style] of [['regular','normal'],['italic','italic'],['bold','bold']]){
       doc.addFileToVFS(FONT[k].file,FONT[k].data);doc.addFont(FONT[k].file,'Montserrat',style);
     }
     const STYLE={regular:'normal',italic:'italic',bold:'bold'};
-    doc.setTextColor(0,0,0);
-    for(const r of layout(specimen).runs){
-      doc.setFont('Montserrat',STYLE[r.font]);doc.setFontSize(r.size);
-      doc.text(r.text,r.x,r.y,{charSpace:TRACK*r.size,baseline:'alphabetic'});
-    }
-    doc.addImage(A.logo,'PNG',LOGO.x,LOGO.y,LOGO.w,LOGO.h);
-    doc.setProperties({title:'BYU–Hawaii Herbarium label'+(specimen.collection?' '+specimen.collection:''),creator:'BYU-H Herbarium Hub'});
+    list.forEach((specimen,i)=>{
+      if(i)doc.addPage([PAGE.w,PAGE.h],'landscape');
+      doc.setTextColor(0,0,0);
+      for(const r of layout(specimen).runs){
+        doc.setFont('Montserrat',STYLE[r.font]);doc.setFontSize(r.size);
+        doc.text(r.text,r.x,r.y,{charSpace:TRACK*r.size,baseline:'alphabetic'});
+      }
+      doc.addImage(A.logo,'PNG',LOGO.x,LOGO.y,LOGO.w,LOGO.h,'byuh-logo');   // (one copy of the logo, however many pages)
+    });
+    const one=list.length===1?list[0]:null;
+    doc.setProperties({title:one?'BYU–Hawaii Herbarium label'+(one.collection?' '+one.collection:''):`BYU–Hawaii Herbarium labels (${list.length})`,creator:'BYU-H Herbarium Hub'});
     return doc;
   }
+  // Several labels in one PDF, opened in a new tab with the print dialog (print, or Save as PDF to any folder).
+  // Call it straight from a click, so the new tab isn't blocked. Returns 'print', or 'download' if the tab was blocked.
+  function print(specimens){
+    const doc=pdf(specimens);
+    doc.autoPrint();   // Chrome, Edge and Firefox open the print dialog as the PDF opens
+    const url=URL.createObjectURL(doc.output('blob'));
+    const tab=window.open(url,'_blank');
+    if(!tab){doc.save(printName(specimens));return 'download'}
+    const ua=navigator.userAgent,safari=/Safari\//.test(ua)&&!/Chrome|Chromium|CriOS|Edg|Firefox|FxiOS/.test(ua);
+    if(safari)tab.addEventListener('load',()=>{try{tab.focus();tab.print()}catch{}});   // Safari's PDF viewer doesn't run the PDF's own print
+    setTimeout(()=>URL.revokeObjectURL(url),10*60*1000);
+    return 'print';
+  }
+  function printName(list){return list.length===1?fileName(list[0]):`herbarium_labels_${list.length}.pdf`}
   function fileName(s){
     const base=(s.collection||s.common||s.scientific||'specimen').trim().replace(/[^\w\-]+/g,'_').replace(/^_+|_+$/g,'')||'specimen';
     return base+'_label.pdf';
   }
   function save(specimen){const doc=pdf(specimen);doc.save(fileName(specimen));return fileName(specimen)}
 
-  return{PAGE,layout,draw,pdf,save,fileName,splitLocation,ready};
+  return{PAGE,layout,draw,pdf,save,print,fileName,splitLocation,ready};
 })();

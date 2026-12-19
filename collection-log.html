@@ -45,8 +45,8 @@
   .toolbar-bottom p{margin:0;color:#859087;font-size:11px}
   button{font:inherit;cursor:pointer}.reset{border:1px solid #d8e1d8;background:#fffefa;color:#4e6758;border-radius:8px;padding:8px 12px;font-size:11px;font-weight:700}.reset:hover{background:#f1f5ef}
   .table-shell{overflow:auto;border:1px solid var(--line);border-radius:14px;background:var(--card);box-shadow:var(--shadow)}
-  table{border-collapse:separate;border-spacing:0;width:100%;min-width:1480px;table-layout:fixed}
-  col.photo{width:68px}col.common{width:130px}col.scientific{width:140px}col.family{width:96px}col.collector{width:120px}col.date{width:96px}col.personal{width:92px}col.status{width:96px}col.collection{width:112px}col.location{width:170px}col.actions{width:64px}col.habitat{width:190px}col.info{width:166px}
+  table{border-collapse:separate;border-spacing:0;width:100%;min-width:1554px;table-layout:fixed}
+  col.photo{width:68px}col.common{width:130px}col.scientific{width:140px}col.family{width:96px}col.collector{width:120px}col.date{width:96px}col.personal{width:92px}col.status{width:96px}col.collection{width:104px}col.location{width:120px}col.actions{width:64px}col.print{width:72px}col.habitat{width:190px}col.info{width:166px}
   thead th{position:sticky;top:0;z-index:1;background:#eff3eb;color:#405e4f;text-align:left;padding:11px 7px;border-bottom:1px solid #d7e1d6;font-size:10px;line-height:1.25;font-weight:750;letter-spacing:.045em;text-transform:uppercase;vertical-align:bottom}
   thead th:first-child{left:0;z-index:2;text-align:center}
   tbody td{height:76px;padding:7px 5px;border-bottom:1px solid #e8ede7;border-right:1px solid #f0f2ee;vertical-align:middle;background:#fffefa}
@@ -65,6 +65,21 @@
   .edit-btn svg{width:17px;height:17px}
   .edit-btn:hover,.edit-btn:focus-visible{background:var(--green);border-color:var(--green);color:#fff;transform:translateY(-1px)}
   .edit-btn:focus-visible{outline:3px solid #9cc0a6;outline-offset:2px}
+  th.print-head{text-align:center}
+  .print-head label{display:flex;flex-direction:column;align-items:center;gap:5px;cursor:pointer}
+  td.print-cell{text-align:center;cursor:default}
+  .print-check{width:20px;height:20px;margin:0;accent-color:var(--green);cursor:pointer}
+  tbody tr.is-picked td{background:#f3f8ef}
+  .print-bar{position:relative;height:48px;margin-bottom:8px}
+  .print-btn{position:absolute;bottom:0;left:0;display:inline-flex;align-items:center;gap:8px;border:0;border-radius:9px;background:var(--green);color:#fff;padding:10px 14px;font-weight:700;font-size:13px;white-space:nowrap;box-shadow:0 5px 12px #315f4d24;transition:background .15s,opacity .15s}
+  .print-btn:hover:not(:disabled){background:#1d4434}
+  .print-btn:disabled{opacity:.45;cursor:not-allowed;box-shadow:none}
+  .print-btn:focus-visible{outline:3px solid #9cc0a6;outline-offset:2px}
+  .print-btn svg{width:16px;height:16px}
+  .print-btn .print-count{min-width:20px;padding:1px 6px;border-radius:999px;background:#ffffff2e;font-size:11px;text-align:center}
+  .print-btn::after{content:"";position:absolute;left:var(--arrow,50%);bottom:-8px;margin-left:-6px;border:6px solid transparent;border-top-color:var(--green);border-bottom:0}
+  .print-btn:disabled::after{opacity:.45}
+  .print-status{position:absolute;bottom:10px;left:0;color:#6c7f72;font-size:11px;white-space:nowrap}
   .empty{display:none;padding:40px;text-align:center;color:#7e8c82;font-size:13px;background:#fffefa}
   .table-note{display:flex;justify-content:space-between;gap:14px;padding:11px 4px;color:#849087;font-size:11px}
   footer{padding-top:20px;color:#909b92;text-align:center;font-size:10px}
@@ -98,14 +113,18 @@
       <div class="filter"><label for="status-filter">Status</label><select id="status-filter"><option value="">All statuses</option><option>Collected</option><option>Freezing</option><option>Drying</option><option>Mounting</option><option>Mounted</option><option>Labeled</option><option>Complete</option><option>Discarded</option></select></div>
       <div class="filter"><label for="sort-by">View order</label><select id="sort-by"><option value="collection">Order collected</option><option value="date">Date collected</option><option value="scientific">Genus &amp; species</option></select></div>
     </div>
-    <div class="toolbar-bottom"><p>Click a row to open that specimen's log page, or use the pencil in the Actions column to edit it. Filters and sorting update the visible rows.</p><button class="reset" id="reset-filters" type="button">Reset filters</button></div>
+    <div class="toolbar-bottom"><p>Click a row to open that specimen's log page, or use the pencil in the Actions column to edit it. Tick Print label for the labels you want, then Print labels. Filters and sorting update the visible rows.</p><button class="reset" id="reset-filters" type="button">Reset filters</button></div>
   </section>
 
-  <section class="table-shell" aria-label="Specimen collection table">
+  <div class="print-bar" id="print-bar">
+    <span class="print-status" id="print-status" role="status" aria-live="polite"></span>
+    <button class="print-btn" type="button" id="print-labels" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V3h12v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M6 14h12v7H6z"/></svg>Print labels <span class="print-count" id="print-count">0</span></button>
+  </div>
+  <section class="table-shell" id="table-shell" aria-label="Specimen collection table">
     <table id="specimen-table">
-      <colgroup><col class="photo"><col class="common"><col class="scientific"><col class="family"><col class="collector"><col class="date"><col class="personal"><col class="status"><col class="collection"><col class="location"><col class="actions"><col class="habitat"><col class="info"></colgroup>
+      <colgroup><col class="photo"><col class="common"><col class="scientific"><col class="family"><col class="collector"><col class="date"><col class="personal"><col class="status"><col class="collection"><col class="location"><col class="actions"><col class="print"><col class="habitat"><col class="info"></colgroup>
       <thead><tr>
-        <th scope="col">Photo</th><th scope="col">Common Name</th><th scope="col">Scientific Name</th><th scope="col">Family</th><th scope="col">Collector</th><th scope="col">Date</th><th scope="col">Collector's Personal Number</th><th scope="col">Status</th><th scope="col">Collection Number</th><th scope="col">Location</th><th scope="col">Actions</th><th scope="col">Surrounding Species / Habitat</th><th scope="col">Information</th>
+        <th scope="col">Photo</th><th scope="col">Common Name</th><th scope="col">Scientific Name</th><th scope="col">Family</th><th scope="col">Collector</th><th scope="col">Date</th><th scope="col">Collector's Personal Number</th><th scope="col">Status</th><th scope="col">Collection Number</th><th scope="col">Location</th><th scope="col">Actions</th><th scope="col" class="print-head" id="print-head"><label>Print label<input class="print-check" type="checkbox" id="print-all" aria-label="Choose every label shown for printing"></label></th><th scope="col">Surrounding Species / Habitat</th><th scope="col">Information</th>
       </tr></thead>
       <tbody id="specimen-rows"></tbody>
     </table>
@@ -115,6 +134,9 @@
   <footer>BYU-H Herbarium · Specimen Collection Log</footer>
 </main>
 <script src="js/specimen-store.js"></script>
+<script src="js/vendor/jspdf.umd.min.js"></script>
+<script src="js/label-assets.js"></script>
+<script src="js/specimen-label.js"></script>
 <script>
 const tableBody=document.querySelector('#specimen-rows');
 const count=document.querySelector('#result-count');
@@ -151,7 +173,8 @@ function buildRow(specimen){
   row.tabIndex=0;
   row.setAttribute('aria-label','View '+(specimen.common||specimen.scientific||'specimen')+' log page');
   row.addEventListener('click',event=>{
-    if(event.target.closest('a,button'))return;   // the pencil keeps its own link
+    if(event.target.closest('a,button,input,label'))return;   // the pencil and the print box do their own thing
+    if(event.target.closest('td.print-cell')){pick.click();return}   // the whole cell ticks the box
     if(window.getSelection&&String(window.getSelection()).trim())return;   // selecting text isn't a click to open
     if(event.metaKey||event.ctrlKey)window.open(specimenUrl(specimen),'_blank');
     else location.href=specimenUrl(specimen);
@@ -172,6 +195,18 @@ function buildRow(specimen){
   edit.setAttribute('aria-label','Edit '+(specimen.common||'specimen'));
   edit.innerHTML=PENCIL;
   actions.append(edit);
+  // Print label: a box to choose this specimen's label for Print labels
+  const printCell=document.createElement('td');
+  printCell.className='print-cell';
+  const pick=document.createElement('input');
+  pick.type='checkbox';pick.className='print-check';
+  pick.setAttribute('aria-label','Print the label for '+(specimen.common||specimen.scientific||'this specimen'));
+  pick.addEventListener('change',()=>{
+    if(pick.checked)picked.add(specimen.id);else picked.delete(specimen.id);
+    row.classList.toggle('is-picked',pick.checked);
+    updatePrint();
+  });
+  printCell.append(pick);
   row.append(
     photo,
     textCell(specimen.common),
@@ -184,13 +219,16 @@ function buildRow(specimen){
     textCell(specimen.collection),
     textCell(specimen.location,true),
     actions,
+    printCell,
     textCell(specimen.habitat,true),
     textCell(specimen.information,true)
   );
   return row;
 }
 
+const picked=new Set();   // the specimens chosen for Print labels, by id
 const specimens=SpecimenStore.all().map(specimen=>({specimen,row:buildRow(specimen)}));
+let visibleNow=[];
 const field=(s,name)=>(s[name]||'').trim().toLowerCase();
 
 function filterAndSort(){
@@ -211,6 +249,8 @@ function filterAndSort(){
     return (a.collection||'').localeCompare(b.collection||'',undefined,{numeric:true});
   });
   tableBody.replaceChildren(...visible.map(item=>item.row));
+  visibleNow=visible;
+  updatePrint();
   count.textContent=`${visible.length} specimen${visible.length===1?'':'s'}`;
   empty.style.display=visible.length?'none':'block';
   document.querySelector('#specimen-table').style.display=visible.length?'table':'none';
@@ -220,6 +260,55 @@ filters.status.addEventListener('change',filterAndSort);
 filters.sort.addEventListener('change',filterAndSort);
 document.querySelector('#reset-filters').addEventListener('click',()=>{
   filters.search.value='';filters.family.value='';filters.genus.value='';filters.species.value='';filters.status.value='';filters.sort.value='collection';filterAndSort();
+});
+// ── Print labels: every ticked specimen's label, one page each, in one PDF, to the print dialog ──
+const printButton=document.querySelector('#print-labels');
+const printCount=document.querySelector('#print-count');
+const printStatus=document.querySelector('#print-status');
+const printAll=document.querySelector('#print-all');
+const printHead=document.querySelector('#print-head');
+const printBar=document.querySelector('#print-bar');
+const shell=document.querySelector('#table-shell');
+function updatePrint(){
+  printCount.textContent=picked.size;
+  printButton.disabled=!picked.size;
+  printButton.title=picked.size?`Print ${picked.size} label${picked.size===1?'':'s'}`:'Tick Print label for the specimens you want first';
+  const shown=visibleNow.filter(({specimen})=>picked.has(specimen.id)).length;
+  printAll.checked=!!visibleNow.length&&shown===visibleNow.length;
+  printAll.indeterminate=shown>0&&shown<visibleNow.length;
+  placePrint();
+}
+// The button sits right above the Print label column, and follows it when the table scrolls sideways.
+function placePrint(){
+  if(shell.style.display==='none'||document.querySelector('#specimen-table').style.display==='none'){printButton.style.left='0px';return}
+  const head=printHead.getBoundingClientRect(),bar=printBar.getBoundingClientRect(),w=printButton.offsetWidth;
+  const left=Math.max(0,Math.min(bar.width-w,head.left-bar.left+head.width/2-w/2));
+  printButton.style.left=left+'px';
+  printButton.style.setProperty('--arrow',Math.max(12,Math.min(w-12,head.left-bar.left+head.width/2-left))+'px');   // the little arrow points at the column
+  printStatus.style.left='0px';printStatus.style.display=left>printStatus.offsetWidth+16?'':'none';
+}
+shell.addEventListener('scroll',placePrint,{passive:true});
+window.addEventListener('resize',placePrint);
+printAll.addEventListener('change',()=>{
+  for(const {specimen,row} of visibleNow){
+    const box=row.querySelector('.print-check');
+    if(box.checked!==printAll.checked){box.checked=printAll.checked;box.dispatchEvent(new Event('change'))}
+  }
+});
+printButton.addEventListener('click',()=>{
+  // in the order the table shows them (any ticked but filtered out of view come after)
+  const order=[...visibleNow,...specimens.filter(item=>!visibleNow.includes(item))];
+  const list=order.filter(({specimen})=>picked.has(specimen.id)).map(({specimen})=>specimen);
+  if(!list.length)return;
+  try{
+    const how=SpecimenLabel.print(list);
+    printStatus.textContent=how==='print'
+      ?`${list.length} label${list.length===1?'':'s'} opened to print (${list.length} page${list.length===1?'':'s'})`
+      :`Pop-up blocked: saved ${list.length} label${list.length===1?'':'s'} to your downloads instead`;
+  }catch(error){
+    printStatus.textContent='Could not make the labels: '+error.message;
+  }
+  placePrint();
 });
 filterAndSort();
 </script>
