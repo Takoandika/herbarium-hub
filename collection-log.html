@@ -290,9 +290,10 @@ function placePrint(){
 shell.addEventListener('scroll',placePrint,{passive:true});
 window.addEventListener('resize',placePrint);
 printAll.addEventListener('change',()=>{
-  for(const {specimen,row} of visibleNow){
+  const on=printAll.checked;   // (read once: each row's change updates the header box as it goes)
+  for(const {row} of visibleNow){
     const box=row.querySelector('.print-check');
-    if(box.checked!==printAll.checked){box.checked=printAll.checked;box.dispatchEvent(new Event('change'))}
+    if(box.checked!==on){box.checked=on;box.dispatchEvent(new Event('change'))}
   }
 });
 printButton.addEventListener('click',()=>{
