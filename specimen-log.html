@@ -70,9 +70,10 @@
         <div class="fact"><dt>Date collected</dt><dd id="f-date">27 May 2026</dd></div>
         <div class="fact"><dt>Personal number</dt><dd id="f-personal">BRH-2</dd></div>
         <div class="fact"><dt>Status</dt><dd id="f-status">Collected</dd></div>
-        <div class="fact"><dt>Location</dt><dd id="f-location">Hauʻula, Oʻahu<br>21.60842 N · −157.91246 W</dd></div>
-        <div class="fact long"><dt>Surrounding species / habitat</dt><dd id="f-habitat">Growing up the back fence area. Some of the vine has died back already.</dd></div>
+        <div class="fact"><dt>Location</dt><dd id="f-location">Hauʻula, Oʻahu</dd></div>
+        <div class="fact"><dt>GPS</dt><dd id="f-gps">21.60842 N · −157.91246 W</dd></div>
         <div class="fact long"><dt>Information</dt><dd id="f-information">—</dd></div>
+        <div class="fact long"><dt>Surrounding species / habitat</dt><dd id="f-habitat">Growing up the back fence area. Some of the vine has died back already.</dd></div>
       </dl>
       <div class="specimen-number"><span>Collection number</span><strong id="f-collection">BYUH_26_50</strong></div>
       <div class="record-actions"><a class="edit-link" id="edit-link" href="index.html">Edit specimen</a></div>
@@ -97,8 +98,9 @@
   set('#f-habitat',s.habitat);set('#f-information',s.information);set('#f-collection',s.collection);
   set('#f-date',[date&&!isNaN(date)?date.toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'}):s.date,s.time].filter(Boolean).join(' · '));
   // A place name, then its coordinates on a second line ("Hauʻula, 21.60842 N -157.91246 W")
-  const loc=document.querySelector('#f-location'),m=(s.location||'').match(/^(.*?),\s*(-?\d.*)$/);
-  if(m){loc.replaceChildren(m[1],document.createElement('br'),m[2])}else set('#f-location',s.location);
+  // Location and GPS (records from before the GPS field had the coordinates at the end of Location)
+  const m=!s.gps&&(s.location||'').match(/^(.*?),\s*(-?\d.*)$/);
+  set('#f-location',m?m[1]:s.location);set('#f-gps',m?m[2]:s.gps);
   document.querySelector('#f-family').hidden=!s.family;
   document.querySelector('#edit-link').href='index.html?edit='+encodeURIComponent(s.id);
   document.querySelector('#specimen-card').setAttribute('aria-label',name+' specimen');

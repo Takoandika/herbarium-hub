@@ -217,7 +217,7 @@ function buildRow(specimen){
     textCell(specimen.personal),
     status,
     textCell(specimen.collection),
-    textCell(specimen.location,true),
+    textCell([specimen.location,specimen.gps].map(v=>(v||'').trim()).filter(Boolean).join(', '),true),
     actions,
     printCell,
     textCell(specimen.habitat,true),
@@ -238,7 +238,7 @@ function filterAndSort(){
   const speciesQuery=filters.species.value.trim().toLowerCase();
   const statusQuery=filters.status.value.toLowerCase();
   const visible=specimens.filter(({specimen:s})=>{
-    const allText=['common','hawaiian','scientific','family','collector','date','time','personal','status','collection','location','habitat','information'].map(name=>field(s,name)).join(' ')+' '+formatDate(s.date).toLowerCase();
+    const allText=['common','hawaiian','scientific','family','collector','date','time','personal','status','collection','location','gps','habitat','information'].map(name=>field(s,name)).join(' ')+' '+formatDate(s.date).toLowerCase();
     const [genus='',species='']=field(s,'scientific').split(/\s+/);
     return (!query||allText.includes(query))&&(!familyQuery||field(s,'family').includes(familyQuery))&&(!genusQuery||genus.includes(genusQuery))&&(!speciesQuery||species.includes(speciesQuery))&&(!statusQuery||field(s,'status')===statusQuery);
   });

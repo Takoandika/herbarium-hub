@@ -27,14 +27,16 @@ const SpecimenLabel=(()=>{
     if(!m||!/\./.test(m[1]+m[3]))return{place:s,gps:''};
     return{place:s.slice(0,m.index).replace(/[\s,;·–-]+$/,'').trim(),gps:m[0].trim()};
   }
+  // Location and GPS: their own fields; records from before the GPS field had the coordinates in Location
+  function placeAndGps(s){const g=(s.gps||'').trim();return g?{place:(s.location||'').trim(),gps:g}:splitLocation(s.location)}
   function formatDate(iso){const m=(iso||'').match(/^(\d{4})-(\d{2})-(\d{2})$/);return m?`${m[2]}/${m[3]}/${m[1]}`:(iso||'')}
   function formatTime(t){
     const m=(t||'').match(/^(\d{1,2}):(\d{2})/);if(!m)return t||'';
     let h=+m[1];const ap=h<12?'AM':'PM';h=h%12||12;return h+(m[2]==='00'?'':':'+m[2])+ap;
   }
   function fieldsOf(s){
-    const loc=splitLocation(s.location),when=[formatDate(s.date),formatTime(s.time)].filter(Boolean).join('; ');
-    const info=[s.habitat,s.information].map(v=>(v||'').trim()).filter(Boolean).join(' ');
+    const loc=placeAndGps(s),when=[formatDate(s.date),formatTime(s.time)].filter(Boolean).join('; ');
+    const info=(s.information||'').trim();   // (Surrounding Species / Habitat is additional information: not on the label)
     return{
       top:[['Common Name:',s.common],['Hawaiian Name:',s.hawaiian],['Scientific Name:',s.scientific,'italic'],['Family:',s.family],
            ['Location:',loc.place],['GPS:',loc.gps],['Time & Date:',when],['Plant Information:',info]],
@@ -157,5 +159,5 @@ const SpecimenLabel=(()=>{
   }
   function save(specimen){const doc=pdf(specimen);doc.save(fileName(specimen));return fileName(specimen)}
 
-  return{PAGE,layout,draw,pdf,save,print,fileName,splitLocation,ready};
+  return{PAGE,layout,draw,pdf,save,print,fileName,splitLocation,placeAndGps,ready};
 })();

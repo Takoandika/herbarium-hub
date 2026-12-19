@@ -53,6 +53,10 @@
   .export-btn:hover{background:#244e3e}.export-btn:disabled{opacity:.6;cursor:wait}
   .export-btn svg{width:16px;height:16px}
   @media(max-width:700px){.label-maker{grid-template-columns:1fr}}
+  .field-break{grid-column:1/-1;margin-top:8px}
+  .field-break h3{margin:0 0 9px;font:500 19px/1.2 Georgia,"Times New Roman",serif;color:var(--deep)}
+  .field-break hr{margin:0;border:0;border-top:1px solid #cfdacf}
+  .field-break p{margin:8px 0 0;color:#8b9890;font-size:11px}
   .actions{display:flex;align-items:center;gap:11px;border-top:1px solid var(--line);padding-top:22px;margin-top:25px}
   button{font:inherit;cursor:pointer}.primary{border:0;border-radius:9px;background:var(--green);color:white;padding:12px 19px;font-weight:700;box-shadow:0 5px 12px #315f4d24}.primary:hover{background:#244e3e}.secondary{border:1px solid var(--line);background:transparent;color:#52675d;border-radius:9px;padding:11px 16px}.secondary:hover{background:#f3f6f0}.saved{margin-left:auto;color:#61776a;font-size:12px;min-height:20px}
   .side-card{padding:22px;position:sticky;top:20px}.side-kicker{margin:0 0 8px;color:#7d9182;font-size:10px;font-weight:700;letter-spacing:.16em;text-transform:uppercase}.side-card h3{font:500 21px/1.2 Georgia,serif;margin:0 0 10px}.side-card p{margin:0;color:var(--muted);font-size:13px}.status-list{list-style:none;padding:0;margin:17px 0 0}.status-list li{display:flex;align-items:center;gap:10px;padding:9px 0;border-top:1px solid #edf0eb;color:#52685b;font-size:12px}.dot{width:8px;height:8px;border-radius:50%;background:#9cb49e}
@@ -83,11 +87,13 @@
           <div class="field third"><label for="date">Date</label><input class="control" id="date" name="date" type="date" aria-label="Collection date"></div>
           <div class="field third"><label for="time">Time</label><input class="control" id="time" name="time" type="time" aria-label="Collection time"></div>
           <div class="field wide"><label for="personal">Collector's Personal Number</label><input class="control" id="personal" name="personal" placeholder="e.g. BRH-2"></div>
-          <div class="field third"><label for="status">Status <span class="req">*</span></label><select class="control" id="status" name="status" required><option value="" disabled selected>Select status</option><option>Collected</option><option>Freezing</option><option>Drying</option><option>Mounting</option><option>Mounted</option><option>Labeled</option><option>Complete</option><option>Discarded</option></select></div>
-          <div class="field third"><label for="collection">Collection Number</label><input class="control" id="collection" name="collection" placeholder="e.g. BYUH_26_50"></div>
-          <div class="field wide"><label for="location">Location</label><input class="control" id="location" name="location" placeholder="e.g. Hauʻula, 21.60842 N -157.91246 W"></div>
+          <div class="field wide"><label for="status">Status <span class="req">*</span></label><select class="control" id="status" name="status" required><option value="" disabled selected>Select status</option><option>Collected</option><option>Freezing</option><option>Drying</option><option>Mounting</option><option>Mounted</option><option>Labeled</option><option>Complete</option><option>Discarded</option></select></div>
+          <div class="field wide"><label for="collection">Collection Number</label><input class="control" id="collection" name="collection" placeholder="e.g. BYUH_26_50"></div>
+          <div class="field wide"><label for="location">Location</label><input class="control" id="location" name="location" placeholder="e.g. Hauʻula, Oʻahu"></div>
+          <div class="field wide"><label for="gps">GPS</label><input class="control" id="gps" name="gps" placeholder="e.g. 21.60842 N -157.91246 W"></div>
+          <div class="field full"><label for="information">Information</label><textarea class="control" id="information" name="information" placeholder="e.g. Additional observations, identification notes, or collection details"></textarea><p class="hint">Printed on the label as Plant Information.</p></div>
+          <div class="field-break" role="separator" aria-labelledby="additional-title"><h3 id="additional-title">Additional information</h3><hr><p>Kept with the specimen record, but not printed on the label.</p></div>
           <div class="field full"><label for="habitat">Surrounding Species / Habitat</label><textarea class="control" id="habitat" name="habitat" placeholder="e.g. Growing up the back fence area. Some of the vine has died back already."></textarea></div>
-          <div class="field full"><label for="information">Information</label><textarea class="control" id="information" name="information" placeholder="e.g. Additional observations, identification notes, or collection details"></textarea></div>
           <div class="field full">
             <label for="photos">Specimen Photos</label>
             <input class="file-input" id="photos" name="photos" type="file" accept="image/png,image/jpeg,image/avif,image/heic,image/heif,.png,.jpg,.jpeg,.avif,.heic,.heif" multiple>
@@ -148,7 +154,7 @@ const photoInput=document.querySelector('#photos');
 const photoGrid=document.querySelector('#photo-grid');
 const photoCount=document.querySelector('#photo-count');
 const uploadBox=document.querySelector('#upload-box');
-const FIELDS=['common','hawaiian','scientific','family','collector','date','time','personal','status','collection','location','habitat','information'];
+const FIELDS=['common','hawaiian','scientific','family','collector','date','time','personal','status','collection','location','gps','information','habitat'];
 let selectedPhotos=[];
 
 function renderPhotos(){
@@ -224,6 +230,8 @@ if(editing){
   for(const name of FIELDS){
     if(form.elements[name])form.elements[name].value=editing[name]||'';
   }
+  // records from before the GPS field kept the coordinates at the end of Location: split them out
+  if(!editing.gps){const loc=SpecimenLabel.splitLocation(editing.location);if(loc.gps){form.elements.location.value=loc.place;form.elements.gps.value=loc.gps}}
   if(editing.photoNames?.length)photoCount.textContent=`Saved photos: ${editing.photoNames.join(', ')} · Choose photos to replace them`;
 }else if(editId){
   message.textContent='That specimen could not be found. You can add a new one instead.';
