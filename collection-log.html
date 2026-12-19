@@ -66,7 +66,6 @@
   .edit-btn:hover,.edit-btn:focus-visible{background:var(--green);border-color:var(--green);color:#fff;transform:translateY(-1px)}
   .edit-btn:focus-visible{outline:3px solid #9cc0a6;outline-offset:2px}
   th.print-head{text-align:center}
-  .print-head label{display:flex;flex-direction:column;align-items:center;gap:5px;cursor:pointer}
   td.print-cell{text-align:center;cursor:default}
   .print-check{width:20px;height:20px;margin:0;accent-color:var(--green);cursor:pointer}
   tbody tr.is-picked td{background:#f3f8ef}
@@ -124,7 +123,7 @@
     <table id="specimen-table">
       <colgroup><col class="photo"><col class="common"><col class="scientific"><col class="family"><col class="collector"><col class="date"><col class="personal"><col class="status"><col class="collection"><col class="location"><col class="actions"><col class="print"><col class="habitat"><col class="info"></colgroup>
       <thead><tr>
-        <th scope="col">Photo</th><th scope="col">Common Name</th><th scope="col">Scientific Name</th><th scope="col">Family</th><th scope="col">Collected By</th><th scope="col">Date</th><th scope="col">Collector's Personal Number</th><th scope="col">Status</th><th scope="col">Collection Number</th><th scope="col">Location</th><th scope="col">Actions</th><th scope="col" class="print-head" id="print-head"><label>Print label<input class="print-check" type="checkbox" id="print-all" aria-label="Choose every label shown for printing"></label></th><th scope="col">Surrounding Species / Habitat</th><th scope="col">Plant Information</th>
+        <th scope="col">Photo</th><th scope="col">Common Name</th><th scope="col">Scientific Name</th><th scope="col">Family</th><th scope="col">Collected By</th><th scope="col">Date</th><th scope="col">Collector's Personal Number</th><th scope="col">Status</th><th scope="col">Collection Number</th><th scope="col">Location</th><th scope="col">Actions</th><th scope="col" class="print-head" id="print-head">Print label</th><th scope="col">Surrounding Species / Habitat</th><th scope="col">Plant Information</th>
       </tr></thead>
       <tbody id="specimen-rows"></tbody>
     </table>
@@ -265,7 +264,6 @@ document.querySelector('#reset-filters').addEventListener('click',()=>{
 const printButton=document.querySelector('#print-labels');
 const printCount=document.querySelector('#print-count');
 const printStatus=document.querySelector('#print-status');
-const printAll=document.querySelector('#print-all');
 const printHead=document.querySelector('#print-head');
 const printBar=document.querySelector('#print-bar');
 const shell=document.querySelector('#table-shell');
@@ -273,9 +271,6 @@ function updatePrint(){
   printCount.textContent=picked.size;
   printButton.disabled=!picked.size;
   printButton.title=picked.size?`Print ${picked.size} label${picked.size===1?'':'s'}`:'Tick Print label for the specimens you want first';
-  const shown=visibleNow.filter(({specimen})=>picked.has(specimen.id)).length;
-  printAll.checked=!!visibleNow.length&&shown===visibleNow.length;
-  printAll.indeterminate=shown>0&&shown<visibleNow.length;
   placePrint();
 }
 // The button sits right above the Print label column, and follows it when the table scrolls sideways.
@@ -289,13 +284,6 @@ function placePrint(){
 }
 shell.addEventListener('scroll',placePrint,{passive:true});
 window.addEventListener('resize',placePrint);
-printAll.addEventListener('change',()=>{
-  const on=printAll.checked;   // (read once: each row's change updates the header box as it goes)
-  for(const {row} of visibleNow){
-    const box=row.querySelector('.print-check');
-    if(box.checked!==on){box.checked=on;box.dispatchEvent(new Event('change'))}
-  }
-});
 printButton.addEventListener('click',()=>{
   // in the order the table shows them (any ticked but filtered out of view come after)
   const order=[...visibleNow,...specimens.filter(item=>!visibleNow.includes(item))];
