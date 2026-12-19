@@ -47,7 +47,7 @@ const SpecimenLabel=(()=>{
   // ── Layout: every run of text with its font, size and place ──
   // One field: its title, then its value, wrapping word by word back to the left margin.
   function flow(label,value,valueFont,size,x0,right){
-    const words=[{t:label,f:'regular'}];
+    const words=[{t:label,f:'bold'}];   // the field's title in bold, its value in regular (or italic)
     (value||'').replace(/\s+/g,' ').trim().split(' ').filter(Boolean).forEach(t=>words.push({t,f:valueFont||'regular'}));
     const lines=[[]];let x=x0;
     words.forEach((w,i)=>{
@@ -82,9 +82,10 @@ const SpecimenLabel=(()=>{
     const overflow=BODY.y+(lines.length-1)*BODY.step*k>room;
     // Collected by and Collection #: one line each, smaller if they are too long for it
     F.foot.forEach(([l,v],i)=>{
-      const text=(v||'').trim(),full=text?l+' '+text:l;
-      const fs=Math.max(MIN_SIZE,Math.min(BODY.size,BODY.size*(BODY.right-FOOT.x)/textW('regular',full,BODY.size)));
-      runs.push({text:full,font:'regular',size:fs,x:FOOT.x,y:FOOT.ys[i]});
+      const text=(v||'').trim(),w=s=>textW('bold',l,s)+(text?textW('regular',' '+text,s):0);
+      const fs=Math.max(MIN_SIZE,Math.min(BODY.size,BODY.size*(BODY.right-FOOT.x)/w(BODY.size)));
+      runs.push({text:l,font:'bold',size:fs,x:FOOT.x,y:FOOT.ys[i]});
+      if(text)runs.push({text,font:'regular',size:fs,x:FOOT.x+textW('bold',l,fs)+charW('regular',' ',fs),y:FOOT.ys[i]});
     });
     return{runs,shrunk:size<BODY.size,overflow,size};
   }
