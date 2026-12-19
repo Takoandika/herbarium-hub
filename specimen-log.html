@@ -62,6 +62,7 @@
       <p class="record-kicker">Herbarium specimen · BYU-H</p>
       <h2 id="f-scientific">Clitoria ternatea</h2>
       <p class="common-name" id="f-common">Butterfly pea flower</p>
+      <p class="common-name" id="f-hawaiian" hidden></p>
       <span class="family-pill" id="f-family">Fabaceae</span>
       <div class="detail-divider"></div>
       <dl class="facts">
@@ -90,10 +91,11 @@
   const set=(sel,text)=>{document.querySelector(sel).textContent=(text||'').trim()||'—'};
   const date=s.date?new Date(s.date+'T00:00:00'):null;
   const name=s.common||s.scientific||'Specimen';
-  set('#f-scientific',s.scientific);set('#f-common',s.common);set('#f-family',s.family);
+  set('#f-scientific',s.scientific);set('#f-common',s.common);
+  const hw=document.querySelector('#f-hawaiian');hw.hidden=!s.hawaiian;hw.textContent=s.hawaiian?'Hawaiian name: '+s.hawaiian:'';set('#f-family',s.family);
   set('#f-collector',s.collector);set('#f-personal',s.personal);set('#f-status',s.status);
   set('#f-habitat',s.habitat);set('#f-information',s.information);set('#f-collection',s.collection);
-  set('#f-date',date&&!isNaN(date)?date.toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'}):s.date);
+  set('#f-date',[date&&!isNaN(date)?date.toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'}):s.date,s.time].filter(Boolean).join(' · '));
   // A place name, then its coordinates on a second line ("Hauʻula, 21.60842 N -157.91246 W")
   const loc=document.querySelector('#f-location'),m=(s.location||'').match(/^(.*?),\s*(-?\d.*)$/);
   if(m){loc.replaceChildren(m[1],document.createElement('br'),m[2])}else set('#f-location',s.location);

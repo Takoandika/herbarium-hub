@@ -42,6 +42,17 @@
   .photo-tile .remove-photo{position:absolute;right:5px;top:5px;width:24px;height:24px;border:0;border-radius:50%;background:#173b36dd;color:white;font-size:16px;line-height:1;cursor:pointer}
   .photo-tile .unsupported{height:95px;display:grid;place-items:center;text-align:center;padding:8px;color:#6d7e72;font-size:11px;background:#eef1ec}
   .photo-count{margin:9px 0 0;color:#829087;font-size:11px}
+  .label-maker{border:1px solid var(--line);border-radius:12px;background:#f8faf5;padding:16px;display:grid;grid-template-columns:minmax(0,1fr) 210px;gap:18px;align-items:start}
+  .label-sheet{background:#fff;border:1px solid #d6e0d7;border-radius:4px;box-shadow:0 8px 22px #23493a1c;overflow:hidden;aspect-ratio:786.75/765}
+  .label-sheet canvas{display:block;width:100%;height:100%}
+  .label-side{display:flex;flex-direction:column;gap:10px;color:#5f7468;font-size:12px}
+  .label-side strong{color:#315647;font-size:13px}
+  .label-size{color:#829087;font-size:11px}
+  .label-note{margin:0;color:#9a6a3c;font-size:11px}
+  .export-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:9px;background:var(--green);color:#fff;padding:11px 16px;font-weight:700;box-shadow:0 5px 12px #315f4d24}
+  .export-btn:hover{background:#244e3e}.export-btn:disabled{opacity:.6;cursor:wait}
+  .export-btn svg{width:16px;height:16px}
+  @media(max-width:700px){.label-maker{grid-template-columns:1fr}}
   .actions{display:flex;align-items:center;gap:11px;border-top:1px solid var(--line);padding-top:22px;margin-top:25px}
   button{font:inherit;cursor:pointer}.primary{border:0;border-radius:9px;background:var(--green);color:white;padding:12px 19px;font-weight:700;box-shadow:0 5px 12px #315f4d24}.primary:hover{background:#244e3e}.secondary{border:1px solid var(--line);background:transparent;color:#52675d;border-radius:9px;padding:11px 16px}.secondary:hover{background:#f3f6f0}.saved{margin-left:auto;color:#61776a;font-size:12px;min-height:20px}
   .side-card{padding:22px;position:sticky;top:20px}.side-kicker{margin:0 0 8px;color:#7d9182;font-size:10px;font-weight:700;letter-spacing:.16em;text-transform:uppercase}.side-card h3{font:500 21px/1.2 Georgia,serif;margin:0 0 10px}.side-card p{margin:0;color:var(--muted);font-size:13px}.status-list{list-style:none;padding:0;margin:17px 0 0}.status-list li{display:flex;align-items:center;gap:10px;padding:9px 0;border-top:1px solid #edf0eb;color:#52685b;font-size:12px}.dot{width:8px;height:8px;border-radius:50%;background:#9cb49e}
@@ -65,10 +76,12 @@
       <form id="specimen-form">
         <div class="fields">
           <div class="field"><label for="common">Common Name <span class="req">*</span></label><input class="control" id="common" name="common" placeholder="e.g. Butterfly pea flower" required></div>
-          <div class="field wide"><label for="scientific">Scientific Name <span class="req">*</span></label><input class="control" id="scientific" name="scientific" placeholder="e.g. Clitoria ternatea" required></div>
+          <div class="field"><label for="hawaiian">Hawaiian Name</label><input class="control" id="hawaiian" name="hawaiian" placeholder="e.g. ʻUlei"></div>
           <div class="field"><label for="family">Family</label><input class="control" id="family" name="family" placeholder="e.g. Fabaceae"></div>
+          <div class="field wide"><label for="scientific">Scientific Name <span class="req">*</span></label><input class="control" id="scientific" name="scientific" placeholder="e.g. Clitoria ternatea" required></div>
           <div class="field wide"><label for="collector">Collector</label><input class="control" id="collector" name="collector" placeholder="e.g. Bella Rae Hunter"></div>
           <div class="field third"><label for="date">Date</label><input class="control" id="date" name="date" type="date" aria-label="Collection date"></div>
+          <div class="field third"><label for="time">Time</label><input class="control" id="time" name="time" type="time" aria-label="Collection time"></div>
           <div class="field wide"><label for="personal">Collector's Personal Number</label><input class="control" id="personal" name="personal" placeholder="e.g. BRH-2"></div>
           <div class="field third"><label for="status">Status <span class="req">*</span></label><select class="control" id="status" name="status" required><option value="" disabled selected>Select status</option><option>Collected</option><option>Freezing</option><option>Drying</option><option>Mounting</option><option>Mounted</option><option>Labeled</option><option>Complete</option><option>Discarded</option></select></div>
           <div class="field third"><label for="collection">Collection Number</label><input class="control" id="collection" name="collection" placeholder="e.g. BYUH_26_50"></div>
@@ -88,6 +101,20 @@
               <p class="photo-count" id="photo-count">PNG, JPEG, AVIF, HEIC, and HEIF · Multiple photos allowed</p>
             </div>
             <p class="hint">Add pressed specimen photos, field photos, or both. Photo previews are temporary and are not saved to a database.</p>
+          </div>
+          <div class="field full">
+            <label id="label-title">Specimen Label</label>
+            <div class="label-maker">
+              <div class="label-sheet"><canvas id="label-canvas" role="img" aria-labelledby="label-title"></canvas></div>
+              <div class="label-side">
+                <strong>Label preview</strong>
+                <span>Made from the details above, and updated as you type.</span>
+                <span class="label-size">10.93 × 10.63 in · the herbarium label size</span>
+                <p class="label-note" id="label-note" hidden></p>
+                <button class="export-btn" type="button" id="export-label"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>Export PDF</button>
+                <span class="label-size" id="export-status" role="status" aria-live="polite"></span>
+              </div>
+            </div>
           </div>
         </div>
         <div class="actions"><button class="primary" type="submit" id="submit-button">Add specimen</button><button class="secondary" type="reset" id="secondary-button">Clear form</button><span class="saved" id="message" role="status" aria-live="polite"></span></div>
@@ -109,6 +136,9 @@
   <footer>BYU-H Herbarium · Specimen collection log</footer>
 </main>
 <script src="js/specimen-store.js"></script>
+<script src="js/vendor/jspdf.umd.min.js"></script>
+<script src="js/label-assets.js"></script>
+<script src="js/specimen-label.js"></script>
 <script>
 const form=document.querySelector('#specimen-form');
 const message=document.querySelector('#message');
@@ -118,6 +148,7 @@ const photoInput=document.querySelector('#photos');
 const photoGrid=document.querySelector('#photo-grid');
 const photoCount=document.querySelector('#photo-count');
 const uploadBox=document.querySelector('#upload-box');
+const FIELDS=['common','hawaiian','scientific','family','collector','date','time','personal','status','collection','location','habitat','information'];
 let selectedPhotos=[];
 
 function renderPhotos(){
@@ -190,7 +221,7 @@ if(editing){
   cancel.textContent='Cancel';
   cancel.addEventListener('click',()=>{window.location.href='collection-log.html'});
   document.querySelector('.site-nav-links a[aria-current]')?.removeAttribute('aria-current');
-  for(const name of ['common','scientific','family','collector','date','personal','status','collection','location','habitat','information']){
+  for(const name of FIELDS){
     if(form.elements[name])form.elements[name].value=editing[name]||'';
   }
   if(editing.photoNames?.length)photoCount.textContent=`Saved photos: ${editing.photoNames.join(', ')} · Choose photos to replace them`;
@@ -202,8 +233,7 @@ form.addEventListener('submit',event=>{
   event.preventDefault();
   if(!form.reportValidity()) return;
   const data=new FormData(form);
-  const fields=['common','scientific','family','collector','date','personal','status','collection','location','habitat','information'];
-  const specimen=Object.fromEntries(fields.map(name=>[name,(data.get(name)||'').trim()]));
+  const specimen=Object.fromEntries(FIELDS.map(name=>[name,(data.get(name)||'').trim()]));
   specimen.photoNames=selectedPhotos.map(file=>file.name);
   try{
     if(editing){
@@ -224,7 +254,39 @@ form.addEventListener('reset',()=>{
   message.textContent='';
   selectedPhotos=[];
   renderPhotos();
+  setTimeout(drawLabel);   // after the form has cleared
 });
+
+// Specimen label: a preview of the printed label from what's in the form, and its PDF.
+const labelCanvas=document.querySelector('#label-canvas');
+const labelNote=document.querySelector('#label-note');
+const exportStatus=document.querySelector('#export-status');
+const formSpecimen=()=>Object.fromEntries(FIELDS.map(name=>[name,(form.elements[name]?.value||'').trim()]));
+let labelQueued=false;
+function drawLabel(){
+  if(labelQueued)return;labelQueued=true;
+  requestAnimationFrame(async()=>{
+    labelQueued=false;
+    const L=await SpecimenLabel.draw(labelCanvas,formSpecimen());
+    labelNote.hidden=!L.shrunk;
+    labelNote.textContent=L.overflow?'Too much text to fit: shorten the habitat or information.':'The text was made a little smaller to fit on the label.';
+  });
+}
+form.addEventListener('input',drawLabel);
+form.addEventListener('change',drawLabel);
+new ResizeObserver(drawLabel).observe(labelCanvas);
+document.querySelector('#export-label').addEventListener('click',async event=>{
+  const button=event.currentTarget;
+  button.disabled=true;exportStatus.textContent='';
+  try{
+    await SpecimenLabel.ready();
+    const name=SpecimenLabel.save(formSpecimen());
+    exportStatus.textContent='Saved '+name+' to your downloads.';
+  }catch(error){
+    exportStatus.textContent='Could not make the PDF: '+error.message;
+  }finally{button.disabled=false}
+});
+drawLabel();
 </script>
 </body>
 </html>
